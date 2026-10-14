@@ -155,7 +155,7 @@ MIT License — see [LICENSE](LICENSE) file.
 
 ## 👩‍💻 Author / Автор
 
-**Anastasia** — [Учебное заведение]
+**Anastasia** — **Московский финансово-юридический университет МФЮА**
 
 ---
 
