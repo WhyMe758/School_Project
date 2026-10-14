@@ -1,0 +1,300 @@
+﻿<Page x:Class="School_Project.Pages.ReportsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+      Title="ReportsPage"
+      Background="{DynamicResource PageBackgroundBrush}">
+
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ЗАГОЛОВОК -->
+        <TextBlock Grid.Row="0" 
+                   Text="📊 Отчёты" 
+                   FontSize="24" 
+                   FontWeight="Bold" 
+                   Foreground="{DynamicResource PrimaryTextBrush}"
+                   Margin="0,0,0,15"/>
+
+        <!-- ФИЛЬТРЫ -->
+        <Grid Grid.Row="1" Margin="0,0,0,15">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="150"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="150"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="150"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Класс -->
+            <TextBlock Grid.Column="0" 
+               Text="Класс:" 
+               FontSize="14" 
+               FontWeight="SemiBold" 
+               Foreground="{DynamicResource PrimaryTextBrush}"
+               VerticalAlignment="Center"
+               Margin="0,0,10,0"/>
+
+            <ComboBox Grid.Column="1" 
+              x:Name="ClassFilterComboBox"
+              Height="35"
+              FontSize="14"
+              Background="{DynamicResource InputBackgroundBrush}"
+              BorderBrush="{DynamicResource InputBorderBrush}"
+              Foreground="{DynamicResource InputTextBrush}"
+              BorderThickness="1"
+              VerticalContentAlignment="Center"
+              SelectedIndex="0">
+                <ComboBoxItem Content="Все классы" IsSelected="True"/>
+            </ComboBox>
+
+            <!-- Предмет -->
+            <TextBlock Grid.Column="2" 
+               Text="Предмет:" 
+               FontSize="14" 
+               FontWeight="SemiBold" 
+               Foreground="{DynamicResource PrimaryTextBrush}"
+               VerticalAlignment="Center"
+               Margin="15,0,10,0"/>
+
+            <ComboBox Grid.Column="3" 
+              x:Name="SubjectFilterComboBox"
+              Height="35"
+              FontSize="14"
+              Background="{DynamicResource InputBackgroundBrush}"
+              BorderBrush="{DynamicResource InputBorderBrush}"
+              Foreground="{DynamicResource InputTextBrush}"
+              BorderThickness="1"
+              VerticalContentAlignment="Center"
+              SelectedIndex="0">
+                <ComboBoxItem Content="Все предметы" IsSelected="True"/>
+            </ComboBox>
+
+            <!-- Оценки -->
+            <TextBlock Grid.Column="4" 
+               Text="Оценки:" 
+               FontSize="14" 
+               FontWeight="SemiBold" 
+               Foreground="{DynamicResource PrimaryTextBrush}"
+               VerticalAlignment="Center"
+               Margin="15,0,10,0"/>
+
+            <ComboBox Grid.Column="5" 
+              x:Name="GradeFilterComboBox"
+              Height="35"
+              FontSize="14"
+              Background="{DynamicResource InputBackgroundBrush}"
+              BorderBrush="{DynamicResource InputBorderBrush}"
+              Foreground="{DynamicResource InputTextBrush}"
+              BorderThickness="1"
+              VerticalContentAlignment="Center"
+              SelectedIndex="0">
+                <ComboBoxItem Content="Все оценки" IsSelected="True"/>
+                <ComboBoxItem Content="5"/>
+                <ComboBoxItem Content="4"/>
+                <ComboBoxItem Content="3"/>
+                <ComboBoxItem Content="2"/>
+                <ComboBoxItem Content="1"/>
+                <ComboBoxItem Content="5-4"/>
+                <ComboBoxItem Content="4-3"/>
+                <ComboBoxItem Content="3-1"/>
+            </ComboBox>
+
+            <Button Grid.Column="6" 
+            Style="{StaticResource ModernButton}"
+            Content="📊 Сформировать"
+            Width="155"
+            Background="{DynamicResource ButtonBackgroundBrush}"
+            Click="GenerateReport_Click"
+            Margin="15,0,0,0"/>
+        </Grid>
+
+        <!-- ИНФОРМАЦИОННАЯ СТРОКА -->
+        <Border Grid.Row="2" 
+                Background="#FFF8E1" 
+                CornerRadius="8" 
+                Padding="12,8" 
+                Margin="0,0,0,15"
+                BorderBrush="#FFE082"
+                BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" 
+                           x:Name="InfoTextBlock"
+                           Text="📌 Отчёт сформирован. Данные актуальны на текущий момент."
+                           FontSize="13" 
+                           Foreground="#795548"
+                           VerticalAlignment="Center"/>
+
+                <TextBlock Grid.Column="1" 
+                           x:Name="TimeStampTextBlock"
+                           FontSize="12" 
+                           Foreground="#999999"
+                           VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <!-- КАРТОЧКИ СТАТИСТИКИ -->
+        <WrapPanel Grid.Row="3" Margin="0,0,0,15">
+            <Border Style="{StaticResource CardBorder}" Width="180" Height="80" Margin="0,0,15,0" Padding="15">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="🧑‍🎓 Учеников" FontSize="13" 
+                               Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    <TextBlock x:Name="TotalStudentsText" Text="0" FontSize="24" FontWeight="Bold" 
+                               Foreground="{DynamicResource StatValueBrush}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorder}" Width="180" Height="80" Margin="0,0,15,0" Padding="15">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="📚 Предметов" FontSize="13" 
+                               Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    <TextBlock x:Name="TotalSubjectsText" Text="0" FontSize="24" FontWeight="Bold" 
+                               Foreground="{DynamicResource StatValueBrush}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorder}" Width="180" Height="80" Padding="15">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="📈 Средний балл" FontSize="13" 
+                               Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    <TextBlock x:Name="AvgGradeTotalText" Text="0" FontSize="24" FontWeight="Bold" 
+                               Foreground="{DynamicResource StatValueBrush}"/>
+                </StackPanel>
+            </Border>
+        </WrapPanel>
+
+        <!-- ТАБЛИЦЫ -->
+        <ScrollViewer Grid.Row="4" VerticalScrollBarVisibility="Auto" Margin="0,0,0,15">
+            <StackPanel>
+
+                <!-- Успеваемость по классам -->
+                <Border Style="{StaticResource CardBorder}" Padding="15" Margin="0,0,0,15">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="📈 Успеваемость по классам" 
+                                   FontSize="16" 
+                                   FontWeight="SemiBold" 
+                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                   Margin="0,0,0,10"/>
+                        <DataGrid Grid.Row="1" 
+                                  x:Name="ClassProgressGrid"
+                                  AutoGenerateColumns="False"
+                                  CanUserAddRows="False"
+                                  IsReadOnly="True"
+                                  Background="{DynamicResource CardBackgroundBrush}"
+                                  BorderBrush="{DynamicResource TableBorderBrush}"
+                                  BorderThickness="1"
+                                  Foreground="{DynamicResource TableTextBrush}"
+                                  RowHeaderWidth="0"
+                                  Height="150">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Класс" Binding="{Binding ClassName}" Width="*"/>
+                                <DataGridTextColumn Header="Учеников" Binding="{Binding StudentCount}" Width="*"/>
+                                <DataGridTextColumn Header="С оценками" Binding="{Binding StudentsWithGrades}" Width="*"/>
+                                <DataGridTextColumn Header="Средний балл" Binding="{Binding AvgGrade, StringFormat={}{0:F1}}" Width="*"/>
+                                <DataGridTextColumn Header="Успеваемость" Binding="{Binding SuccessRate, StringFormat={}{0:F0}%}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+
+                <!-- Успеваемость по предметам -->
+                <Border Style="{StaticResource CardBorder}" Padding="15" Margin="0,0,0,15">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="📚 Успеваемость по предметам" 
+                                   FontSize="16" 
+                                   FontWeight="SemiBold" 
+                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                   Margin="0,0,0,10"/>
+                        <DataGrid Grid.Row="1" 
+                                  x:Name="SubjectProgressGrid"
+                                  AutoGenerateColumns="False"
+                                  CanUserAddRows="False"
+                                  IsReadOnly="True"
+                                  Background="{DynamicResource CardBackgroundBrush}"
+                                  BorderBrush="{DynamicResource TableBorderBrush}"
+                                  BorderThickness="1"
+                                  Foreground="{DynamicResource TableTextBrush}"
+                                  RowHeaderWidth="0"
+                                  Height="150">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Предмет" Binding="{Binding SubjectName}" Width="*"/>
+                                <DataGridTextColumn Header="Тем с оценками" Binding="{Binding TopicsWithGrades}" Width="*"/>
+                                <DataGridTextColumn Header="Средний балл" Binding="{Binding AvgGrade, StringFormat={}{0:F1}}" Width="*"/>
+                                <DataGridTextColumn Header="Успеваемость" Binding="{Binding SuccessRate, StringFormat={}{0:F0}%}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+
+                <!-- Должники -->
+                <Border Style="{StaticResource CardBorder}" Padding="15">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="⚠️ Список должников (оценки &lt; 3)" 
+                                   FontSize="16" 
+                                   FontWeight="SemiBold" 
+                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                   Margin="0,0,0,10"/>
+                        <DataGrid Grid.Row="1" 
+                                  x:Name="DebtorsGrid"
+                                  AutoGenerateColumns="False"
+                                  CanUserAddRows="False"
+                                  IsReadOnly="True"
+                                  Background="{DynamicResource CardBackgroundBrush}"
+                                  BorderBrush="{DynamicResource TableBorderBrush}"
+                                  BorderThickness="1"
+                                  Foreground="{DynamicResource TableTextBrush}"
+                                  RowHeaderWidth="0"
+                                  Height="150">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Ученик" Binding="{Binding StudentName}" Width="*"/>
+                                <DataGridTextColumn Header="Предмет" Binding="{Binding SubjectName}" Width="*"/>
+                                <DataGridTextColumn Header="Тема" Binding="{Binding TopicName}" Width="*"/>
+                                <DataGridTextColumn Header="Оценка" Binding="{Binding Grade}" Width="80"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- КНОПКИ ДЕЙСТВИЙ -->
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Style="{StaticResource ModernButton}"
+                    Content="📥 Сохранить как PDF"
+                    Width="180"
+                    Background="#FF6D00"
+                    Click="ExportPdf_Click"
+                    Margin="0,0,10,0"/>
+
+            <Button Style="{StaticResource ModernButton}"
+                    Content="📥 Экспорт в Excel"
+                    Width="160"
+                    Background="#26A69A"
+                    Click="ExportExcel_Click"/>
+        </StackPanel>
+    </Grid>
+</Page>

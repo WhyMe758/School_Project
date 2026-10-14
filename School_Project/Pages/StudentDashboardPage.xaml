@@ -1,0 +1,155 @@
+﻿<Page x:Class="School_Project.Pages.StudentDashboardPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:local="clr-namespace:School_Project"
+      Title="Моя успеваемость"
+      Background="{DynamicResource PageBackgroundBrush}">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <TextBlock Grid.Row="0" 
+                   Text="📊 Моя успеваемость" 
+                   FontSize="24" 
+                   FontWeight="Bold" 
+                   Foreground="{DynamicResource PrimaryTextBrush}"
+                   Margin="0,0,0,20"/>
+
+        <!-- Успеваемость по предметам -->
+        <Border Grid.Row="1" 
+                Style="{StaticResource CardBorder}" 
+                Padding="20"
+                Margin="0,0,0,20">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" 
+                           Text="📚 Успеваемость по предметам" 
+                           FontSize="16" 
+                           FontWeight="SemiBold" 
+                           Foreground="{DynamicResource PrimaryTextBrush}"
+                           Margin="0,0,0,15"/>
+
+                <DataGrid Grid.Row="1" 
+          x:Name="SubjectsProgressGrid"
+          AutoGenerateColumns="False"
+          CanUserAddRows="False"
+          CanUserDeleteRows="False"
+          IsReadOnly="True"
+          Background="{DynamicResource CardBackgroundBrush}"
+          BorderBrush="{DynamicResource TableBorderBrush}"
+          BorderThickness="1"
+          Foreground="{DynamicResource TableTextBrush}"
+          RowHeaderWidth="0"
+          SelectionMode="Single"
+          MouseDoubleClick="SubjectsProgressGrid_MouseDoubleClick"
+          ToolTip="Двойной клик — подробности по предмету"
+          MaxHeight="400">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Предмет" 
+                                            Binding="{Binding SubjectName}" 
+                                            Width="*" 
+                                            MinWidth="180"/>
+
+                        <DataGridTemplateColumn Header="Оценки" Width="2*" MinWidth="200">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ItemsControl ItemsSource="{Binding Grades}" 
+                                                  VerticalAlignment="Center">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}" 
+                                                           FontSize="16" 
+                                                           FontWeight="Bold"
+                                                           Margin="4,0"
+                                                           Foreground="{Binding Converter={StaticResource GradeToColorConverter}}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTextColumn Header="Средний балл" 
+                    Binding="{Binding AvgGrade, StringFormat={}{0:F1}}" 
+                    Width="120">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="HorizontalAlignment" Value="Center"/>
+                                    <Setter Property="FontWeight" Value="Bold"/>
+                                    <Setter Property="FontSize" Value="16"/>
+                                    <Setter Property="Foreground" 
+                    Value="{Binding AvgGrade, Converter={StaticResource AvgGradeToColorConverter}}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <!-- Доступные тесты -->
+        <Border Grid.Row="2" 
+                Style="{StaticResource CardBorder}" 
+                Padding="20">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="🧪 Доступные тесты" 
+                           FontSize="16" 
+                           FontWeight="SemiBold" 
+                           Foreground="{DynamicResource PrimaryTextBrush}"
+                           Margin="0,0,0,15"/>
+
+                <DataGrid Grid.Row="1" 
+                          x:Name="TestsGrid"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          IsReadOnly="True"
+                          Background="{DynamicResource CardBackgroundBrush}"
+                          BorderBrush="{DynamicResource TableBorderBrush}"
+                          BorderThickness="1"
+                          Foreground="{DynamicResource TableTextBrush}"
+                          RowHeaderWidth="0"
+                          SelectionMode="Single"
+                          MaxHeight="250">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Тест" Binding="{Binding Title}" Width="*"/>
+                        <DataGridTextColumn Header="Тема" Binding="{Binding TopicName}" Width="*"/>
+                        <DataGridTemplateColumn Header="Действие" Width="180">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="▶ Пройти"
+                                            Style="{StaticResource ModernButton}"
+                                            Height="30"
+                                            Width="120"
+                                            MinWidth="0"
+                                            Background="{DynamicResource ButtonBackgroundBrush}"
+                                            Click="StartTest_Click"
+                                            Tag="{Binding Id}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

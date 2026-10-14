@@ -1,0 +1,186 @@
+﻿<Page x:Class="School_Project.Pages.CreateTestPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+      Title="Создание теста"
+      Background="{DynamicResource PageBackgroundBrush}">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Заголовок -->
+            <TextBlock Grid.Row="0" 
+                       x:Name="PageTitleText"
+                       Text="🧪 Создание теста" 
+                       FontSize="24" 
+                       FontWeight="Bold" 
+                       Foreground="{DynamicResource PrimaryTextBrush}"
+                       Margin="0,0,0,20"/>
+
+            <!-- Выбор темы -->
+            <Grid Grid.Row="1" Margin="0,0,0,15">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" 
+                           Text="Тема:" 
+                           FontSize="14" 
+                           FontWeight="SemiBold" 
+                           Foreground="{DynamicResource PrimaryTextBrush}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,0"/>
+
+                <ComboBox Grid.Column="1" 
+                          x:Name="TopicComboBox"
+                          SelectedValuePath="Id">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Name}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </Grid>
+
+            <!-- Название теста -->
+            <Grid Grid.Row="2" Margin="0,0,0,15">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" 
+                           Text="Название теста:" 
+                           FontSize="14" 
+                           FontWeight="SemiBold" 
+                           Foreground="{DynamicResource PrimaryTextBrush}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,0"/>
+
+                <TextBox Grid.Column="1" 
+                         x:Name="TestTitleBox"
+                         Height="35"
+                         FontSize="14"
+                         Padding="10,8"
+                         Background="{DynamicResource InputBackgroundBrush}"
+                         BorderBrush="{DynamicResource InputBorderBrush}"
+                         Foreground="{DynamicResource InputTextBrush}"
+                         BorderThickness="1"/>
+            </Grid>
+
+            <!-- Вопросы -->
+            <StackPanel Grid.Row="3" Margin="0,0,0,15">
+                <TextBlock Text="Вопросы:" 
+                           FontSize="14" 
+                           FontWeight="SemiBold" 
+                           Foreground="{DynamicResource PrimaryTextBrush}"
+                           Margin="0,0,0,10"/>
+
+                <StackPanel x:Name="QuestionsPanel">
+                    <!-- Вопросы будут добавляться динамически -->
+                </StackPanel>
+
+                <Button Style="{StaticResource ModernButton}"
+                        Content="➕ Добавить вопрос"
+                        Width="180"
+                        Height="35"
+                        Background="{DynamicResource ButtonBackgroundBrush}"
+                        Click="AddQuestion_Click"
+                        Margin="0,10,0,0"/>
+            </StackPanel>
+
+            <!-- Кнопки сохранения -->
+            <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,20">
+                <Button Style="{StaticResource ModernButton}"
+                        x:Name="SaveButton"
+                        Content="💾 Сохранить тест"
+                        Width="200"
+                        Background="{DynamicResource ButtonBackgroundBrush}"
+                        Click="SaveTest_Click"
+                        Margin="0,0,10,0"/>
+
+                <Button Style="{StaticResource ModernButton}"
+                        Content="❌ Отмена"
+                        Width="120"
+                        Background="#EF5350"
+                        Click="Cancel_Click"/>
+            </StackPanel>
+
+            <!-- ==================== СПИСОК СОЗДАННЫХ ТЕСТОВ ==================== -->
+            <Border Grid.Row="5"
+                    Style="{StaticResource CardBorder}"
+                    Padding="20"
+                    Margin="0,20,0,0">
+                <StackPanel>
+                    <TextBlock Text="📋 Созданные тесты" 
+                               FontSize="18" 
+                               FontWeight="SemiBold" 
+                               Foreground="{DynamicResource PrimaryTextBrush}"
+                               Margin="0,0,0,15"/>
+
+                    <DataGrid x:Name="ExistingTestsGrid"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              IsReadOnly="True"
+                              MaxHeight="350"
+                              SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="№" Binding="{Binding Id}" Width="25"/>
+                            <DataGridTextColumn Header="Название" Binding="{Binding Title}" Width="*" MinWidth="180"/>
+                            <DataGridTextColumn Header="Тема" Binding="{Binding TopicName}" Width="*" MinWidth="150"/>
+                            <DataGridTextColumn Header="Вопросов" Binding="{Binding QuestionCount}" Width="78"/>
+                            <DataGridTextColumn Header="Создан" Binding="{Binding CreatedAt, StringFormat={}{0:dd.MM.yyyy}}" Width="100"/>
+                            <DataGridTemplateColumn Header="Действия" Width="200">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="✏ Изменить"
+                                                    Style="{StaticResource ModernButton}"
+                                                    Height="28"
+                                                    MinWidth="0"
+                                                    Width="105"
+                                                    FontSize="12"
+                                                    Background="#FFA726"
+                                                    Click="EditTest_Click"
+                                                    Tag="{Binding Id}"
+                                                    Margin="0,0,5,0"/>
+                                            <Button Content="🗑 Удалить"
+                                                    Style="{StaticResource ModernButton}"
+                                                    Height="28"
+                                                    MinWidth="0"
+                                                    Width="95"
+                                                    FontSize="12"
+                                                    Background="#EF5350"
+                                                    Click="DeleteTest_Click"
+                                                    Tag="{Binding Id}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <TextBlock x:Name="NoTestsText"
+                               Text="Пока нет созданных тестов. Создайте первый!"
+                               FontSize="13"
+                               Foreground="{DynamicResource SecondaryTextBrush}"
+                               HorizontalAlignment="Center"
+                               Margin="0,15,0,0"
+                               Visibility="Collapsed"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</Page>

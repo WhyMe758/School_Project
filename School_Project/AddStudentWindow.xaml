@@ -1,0 +1,188 @@
+﻿<Window x:Class="School_Project.AddStudentWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Добавить ученика"
+        Height="620" Width="560"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{DynamicResource BackgroundBrush}">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ЗАГОЛОВОК -->
+        <Border Grid.Row="0"
+                Style="{StaticResource CardBorder}"
+                Padding="20,15"
+                Margin="0,0,0,15">
+            <StackPanel>
+                <TextBlock Text="👨‍🎓 Новый ученик"
+                           FontSize="20"
+                           FontWeight="Bold"
+                           Foreground="{DynamicResource PrimaryTextBrush}"/>
+                <TextBlock Text="Заполните данные — ученик появится в списке школы"
+                           FontSize="12"
+                           Foreground="{DynamicResource SecondaryTextBrush}"
+                           Margin="0,3,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ФОРМА -->
+        <Border Grid.Row="1"
+                Style="{StaticResource CardBorder}"
+                Padding="20">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+
+                    <!-- ФАМИЛИЯ -->
+                    <StackPanel Margin="0,0,0,10">
+                        <TextBlock Text="Фамилия *" FontSize="12"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   Margin="0,0,0,3"/>
+                        <TextBox x:Name="LastNameBox"
+                                 Height="35"
+                                 Padding="10,8"
+                                 FontSize="13"
+                                 Background="{DynamicResource InputBackgroundBrush}"
+                                 BorderBrush="{DynamicResource InputBorderBrush}"
+                                 Foreground="{DynamicResource InputTextBrush}"
+                                 BorderThickness="1"/>
+                    </StackPanel>
+
+                    <!-- ИМЯ -->
+                    <StackPanel Margin="0,0,0,10">
+                        <TextBlock Text="Имя *" FontSize="12"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   Margin="0,0,0,3"/>
+                        <TextBox x:Name="FirstNameBox"
+                                 Height="35"
+                                 Padding="10,8"
+                                 FontSize="13"
+                                 Background="{DynamicResource InputBackgroundBrush}"
+                                 BorderBrush="{DynamicResource InputBorderBrush}"
+                                 Foreground="{DynamicResource InputTextBrush}"
+                                 BorderThickness="1"/>
+                    </StackPanel>
+
+                    <!-- ОТЧЕСТВО -->
+                    <StackPanel Margin="0,0,0,10">
+                        <TextBlock Text="Отчество" FontSize="12"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   Margin="0,0,0,3"/>
+                        <TextBox x:Name="PatronymicBox"
+                                 Height="35"
+                                 Padding="10,8"
+                                 FontSize="13"
+                                 Background="{DynamicResource InputBackgroundBrush}"
+                                 BorderBrush="{DynamicResource InputBorderBrush}"
+                                 Foreground="{DynamicResource InputTextBrush}"
+                                 BorderThickness="1"/>
+                    </StackPanel>
+
+                    <!-- КЛАСС (2 ComboBox) -->
+                    <StackPanel Margin="0,0,0,10">
+                        <TextBlock Text="Класс *" FontSize="12"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   Margin="0,0,0,3"/>
+                        <StackPanel Orientation="Horizontal">
+                            <ComboBox x:Name="ClassNumberComboBox"
+                                      Width="80"
+                                      SelectedIndex="0">
+                                <ComboBoxItem Content="1"/>
+                                <ComboBoxItem Content="2"/>
+                                <ComboBoxItem Content="3"/>
+                                <ComboBoxItem Content="4"/>
+                            </ComboBox>
+                            <ComboBox x:Name="ClassLetterComboBox"
+                                      Width="80"
+                                      Margin="10,0,0,0"
+                                      SelectedIndex="0">
+                                <ComboBoxItem Content="А"/>
+                                <ComboBoxItem Content="Б"/>
+                                <ComboBoxItem Content="В"/>
+                                <ComboBoxItem Content="Г"/>
+                                <ComboBoxItem Content="Д"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- ДАТА РОЖДЕНИЯ -->
+                    <StackPanel Margin="0,0,0,10">
+                        <TextBlock Text="Дата рождения *" FontSize="12"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   Margin="0,0,0,3"/>
+                        <DatePicker x:Name="BirthDatePicker"
+                                    Height="35"
+                                    FontSize="13"
+                                    Background="{DynamicResource InputBackgroundBrush}"
+                                    BorderBrush="{DynamicResource InputBorderBrush}"
+                                    Foreground="{DynamicResource InputTextBrush}"/>
+                    </StackPanel>
+
+                    <!-- ТЕЛЕФОН УЧЕНИКА -->
+                    <StackPanel Margin="0,0,0,10">
+                        <TextBlock Text="Телефон ученика" FontSize="12"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   Margin="0,0,0,3"/>
+                        <TextBox x:Name="PhoneBox"
+                                 Height="35"
+                                 Padding="10,8"
+                                 FontSize="13"
+                                 Background="{DynamicResource InputBackgroundBrush}"
+                                 BorderBrush="{DynamicResource InputBorderBrush}"
+                                 Foreground="{DynamicResource InputTextBrush}"
+                                 BorderThickness="1"/>
+                    </StackPanel>
+
+                    <!-- ТЕЛЕФОН РОДИТЕЛЯ -->
+                    <StackPanel Margin="0,0,0,5">
+                        <TextBlock Text="Телефон родителя" FontSize="12"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   Margin="0,0,0,3"/>
+                        <TextBox x:Name="ParentPhoneBox"
+                                 Height="35"
+                                 Padding="10,8"
+                                 FontSize="13"
+                                 Background="{DynamicResource InputBackgroundBrush}"
+                                 BorderBrush="{DynamicResource InputBorderBrush}"
+                                 Foreground="{DynamicResource InputTextBrush}"
+                                 BorderThickness="1"/>
+                    </StackPanel>
+
+                    <TextBlock Text="* — обязательные поля"
+                               FontSize="11"
+                               Foreground="{DynamicResource SecondaryTextBrush}"
+                               Margin="0,5,0,0"/>
+
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- КНОПКИ -->
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,15,0,0">
+            <Button x:Name="SaveButton"
+                    Style="{StaticResource ModernButton}"
+                    Content="💾 Сохранить"
+                    Width="150"
+                    Height="40"
+                    Background="{DynamicResource ButtonBackgroundBrush}"
+                    Click="Save_Click"
+                    Margin="0,0,10,0"/>
+
+            <Button Style="{StaticResource ModernButton}"
+                    Content="❌ Отмена"
+                    Width="120"
+                    Height="40"
+                    Background="#EF5350"
+                    Click="Cancel_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

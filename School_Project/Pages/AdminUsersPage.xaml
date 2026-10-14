@@ -1,0 +1,267 @@
+﻿<Page x:Class="School_Project.Pages.AdminUsersPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+      Title="AdminUsersPage"
+      Background="{DynamicResource PageBackgroundBrush}">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <TextBlock Grid.Row="0" 
+                   Text="👥 Управление пользователями" 
+                   FontSize="24" 
+                   FontWeight="Bold" 
+                   Foreground="{DynamicResource PrimaryTextBrush}"
+                   Margin="0,0,0,20"/>
+
+        <!-- Панель действий -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,15">
+            <Button Style="{StaticResource ModernButton}"
+                    Content="➕ Создать пользователя"
+                    Width="220"
+                    Height="40"
+                    Background="{DynamicResource ButtonBackgroundBrush}"
+                    Click="ShowCreateForm_Click"/>
+
+            <Button Style="{StaticResource ModernButton}"
+                    Content="🔄 Сбросить пароль"
+                    Width="180"
+                    Height="40"
+                    Background="#FFA726"
+                    Click="ResetPassword_Click"
+                    Margin="10,0,0,0"/>
+
+            <Button Style="{StaticResource ModernButton}"
+                    Content="🔒 Блокировка"
+                    Width="160"
+                    Height="40"
+                    Background="#EF5350"
+                    Click="ToggleActive_Click"
+                    Margin="10,0,0,0"/>
+        </StackPanel>
+
+        <!-- Таблица пользователей -->
+        <DataGrid Grid.Row="2" 
+                  x:Name="UsersGrid"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  IsReadOnly="True"
+                  Background="{DynamicResource CardBackgroundBrush}"
+                  BorderBrush="{DynamicResource TableBorderBrush}"
+                  BorderThickness="1"
+                  Foreground="{DynamicResource TableTextBrush}"
+                  RowHeaderWidth="0"
+                  SelectionMode="Single"
+                  HorizontalAlignment="Stretch">
+            <DataGrid.Resources>
+                <Style TargetType="DataGridColumnHeader">
+                    <Setter Property="Height" Value="35"/>
+                    <Setter Property="FontSize" Value="13"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                    <Setter Property="Background" Value="{DynamicResource TableHeaderBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource TableTextBrush}"/>
+                </Style>
+            </DataGrid.Resources>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ФИО" Binding="{Binding FullName}" Width="2*" MinWidth="150"/>
+                <DataGridTextColumn Header="Логин" Binding="{Binding Login}" Width="*" MinWidth="100"/>
+                <DataGridTextColumn Header="Роль" Binding="{Binding Role}" Width="*" MinWidth="80"/>
+                <DataGridTextColumn Binding="{Binding Email}" Header="Email" Width="2*" MinWidth="150"/>
+                <DataGridTextColumn Header="Статус" Binding="{Binding StatusText}" Width="*" MinWidth="100"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- ФОРМА СОЗДАНИЯ ПОЛЬЗОВАТЕЛЯ -->
+        <Border Grid.Row="3" 
+                x:Name="CreateUserPanel"
+                Style="{StaticResource CardBorder}"
+                Padding="20"
+                Margin="0,15,0,0"
+                Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock Text="➕ Новый пользователь" 
+                           FontSize="16" 
+                           FontWeight="SemiBold" 
+                           Foreground="{DynamicResource PrimaryTextBrush}"
+                           Margin="0,0,0,15"/>
+
+                <!-- РОЛЬ -->
+                <StackPanel Margin="0,0,0,10">
+                    <TextBlock Text="Роль" FontSize="12" 
+                               Foreground="{DynamicResource SecondaryTextBrush}" 
+                               Margin="0,0,0,3"/>
+                    <ComboBox x:Name="NewRoleComboBox"
+                              Width="250"
+                              HorizontalAlignment="Left"
+                              SelectionChanged="NewRoleComboBox_SelectionChanged">                        
+                        <ComboBoxItem Content="Teacher" IsSelected="True"/>
+                        <ComboBoxItem Content="Student"/>
+                        <ComboBoxItem Content="Admin"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- БЛОК ВЫБОРА УЧЕНИКА (только для Student) -->
+                <StackPanel x:Name="StudentSelectionPanel"
+                            Margin="0,0,0,15"
+                            Visibility="Collapsed">
+
+                    <!-- Подсказка -->
+                    <Border x:Name="StudentHintPanel"
+                            Background="#FFF8E1"
+                            BorderBrush="#FFE082"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,8"
+                            Margin="0,0,0,10">
+                        <TextBlock x:Name="StudentHintText"
+                                   Text="💡 Выберите ученика — логин, пароль и ФИО заполнятся автоматически."
+                                   FontSize="12"
+                                   Foreground="#795548"
+                                   TextWrapping="Wrap"/>
+                    </Border>
+
+                    <TextBlock Text="Ученик (начните вводить ФИО для поиска)" 
+                               FontSize="12" 
+                               Foreground="{DynamicResource SecondaryTextBrush}" 
+                               Margin="0,0,0,3"/>
+                    <ComboBox x:Name="StudentComboBox"
+                              IsEditable="True"
+                              IsTextSearchEnabled="False"
+                              StaysOpenOnEdit="True"
+                              MaxDropDownHeight="200"
+                              KeyUp="StudentComboBox_KeyUp"
+                              SelectionChanged="StudentComboBox_SelectionChanged"/>                </StackPanel>
+
+                <!-- Логин + ФИО -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Логин -->
+                    <StackPanel Grid.Column="0" Margin="0,0,10,10">
+                        <TextBlock Text="Логин" FontSize="12" 
+                                   Foreground="{DynamicResource SecondaryTextBrush}" 
+                                   Margin="0,0,0,3"/>
+                        <TextBox x:Name="NewLoginBox"
+                                 Height="35"
+                                 Padding="10,8"
+                                 FontSize="13"
+                                 Background="{DynamicResource InputBackgroundBrush}"
+                                 BorderBrush="{DynamicResource InputBorderBrush}"
+                                 Foreground="{DynamicResource InputTextBrush}"
+                                 BorderThickness="1"
+                                 TextChanged="NewLoginBox_TextChanged"/>
+                    </StackPanel>
+
+                    <!-- ФИО -->
+                    <StackPanel Grid.Column="1" Margin="0,0,0,10">
+                        <TextBlock Text="ФИО" FontSize="12" 
+                                   Foreground="{DynamicResource SecondaryTextBrush}" 
+                                   Margin="0,0,0,3"/>
+                        <TextBox x:Name="NewFullNameBox"
+                                 Height="35"
+                                 Padding="10,8"
+                                 FontSize="13"
+                                 Background="{DynamicResource InputBackgroundBrush}"
+                                 BorderBrush="{DynamicResource InputBorderBrush}"
+                                 Foreground="{DynamicResource InputTextBrush}"
+                                 BorderThickness="1"
+                                 TextChanged="NewFullNameBox_TextChanged"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Email + Пароль -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Email -->
+                    <StackPanel Grid.Column="0" Margin="0,0,10,10">
+                        <TextBlock Text="Email" FontSize="12" 
+                                   Foreground="{DynamicResource SecondaryTextBrush}" 
+                                   Margin="0,0,0,3"/>
+                        <TextBox x:Name="NewEmailBox"
+                                 Height="35"
+                                 Padding="10,8"
+                                 FontSize="13"
+                                 Background="{DynamicResource InputBackgroundBrush}"
+                                 BorderBrush="{DynamicResource InputBorderBrush}"
+                                 Foreground="{DynamicResource InputTextBrush}"
+                                 BorderThickness="1"/>
+                    </StackPanel>
+
+                    <!-- Пароль -->
+                    <StackPanel Grid.Column="1" Margin="0,0,0,10">
+                        <TextBlock Text="Пароль (временный)" FontSize="12" 
+                                   Foreground="{DynamicResource SecondaryTextBrush}" 
+                                   Margin="0,0,0,3"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBox x:Name="NewPasswordBox"
+                                     Grid.Column="0"
+                                     Height="35"
+                                     Padding="10,8"
+                                     FontSize="13"
+                                     Background="{DynamicResource InputBackgroundBrush}"
+                                     BorderBrush="{DynamicResource InputBorderBrush}"
+                                     Foreground="{DynamicResource InputTextBrush}"
+                                     BorderThickness="1"
+                                     TextChanged="NewPasswordBox_TextChanged"/>
+
+                            <Button Grid.Column="1"
+                                    x:Name="GeneratePasswordButton"
+                                    Width="48"
+                                    Height="35"
+                                    Margin="5,0,0,0"
+                                    Background="{DynamicResource ButtonBackgroundBrush}"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    ToolTip="Сгенерировать пароль"
+                                    Click="GeneratePasswordButton_Click">
+                                <TextBlock Text="🎲" FontSize="16" 
+                                           HorizontalAlignment="Center" 
+                                           VerticalAlignment="Center"/>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Кнопки формы -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                    <Button Style="{StaticResource ModernButton}"
+                            x:Name="CreateUserButton"
+                            Content="💾 Создать"
+                            Width="140"
+                            Height="38"
+                            Background="{DynamicResource ButtonBackgroundBrush}"
+                            Click="CreateUser_Click"
+                            Margin="0,0,10,0"/>
+
+                    <Button Style="{StaticResource ModernButton}"
+                            Content="❌ Отмена"
+                            Width="120"
+                            Height="38"
+                            Background="#EF5350"
+                            Click="CancelCreate_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Page>

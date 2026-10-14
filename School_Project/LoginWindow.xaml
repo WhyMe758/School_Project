@@ -1,0 +1,163 @@
+﻿<Window x:Class="School_Project.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Авторизация" 
+        Height="380" Width="450"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="{DynamicResource BackgroundBrush}">
+
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <TextBlock Grid.Row="0" 
+                   x:Name="TitleText"
+                   Text="🔐 Вход в систему" 
+                   FontSize="22" 
+                   FontWeight="Bold" 
+                   Foreground="{DynamicResource PrimaryTextBrush}"
+                   HorizontalAlignment="Center"
+                   Margin="0,0,0,15"/>
+
+        <!-- Подпись "Смените пароль" -->
+        <TextBlock Grid.Row="1" 
+                   x:Name="ChangePasswordHint"
+                   Text="🔑 Смените пароль для продолжения работы"
+                   FontSize="12" 
+                   Foreground="#D32F2F"
+                   FontWeight="SemiBold"
+                   HorizontalAlignment="Center"
+                   Margin="0,0,0,10"
+                   Visibility="Collapsed"/>
+
+        <!-- Поле Логин -->
+        <StackPanel Grid.Row="2" Margin="0,0,0,10">
+            <TextBlock Text="Логин" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,3"/>
+            <TextBox x:Name="LoginBox"
+                     Height="38"
+                     Padding="10,8"
+                     FontSize="14"
+                     Background="{DynamicResource InputBackgroundBrush}"
+                     BorderBrush="{DynamicResource InputBorderBrush}"
+                     Foreground="{DynamicResource InputTextBrush}"
+                     BorderThickness="1"
+                     VerticalContentAlignment="Center"
+                     KeyDown="LoginBox_KeyDown"/>
+        </StackPanel>
+
+        <!-- Поле Пароль + Глазик -->
+        <StackPanel Grid.Row="3" Margin="0,0,0,10">
+            <TextBlock Text="Пароль" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,3"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- PasswordBox (скрытый ввод) -->
+                <PasswordBox x:Name="PasswordBox"
+                             Grid.Column="0"
+                             Height="38"
+                             Padding="10,8"
+                             FontSize="14"
+                             Background="{DynamicResource InputBackgroundBrush}"
+                             BorderBrush="{DynamicResource InputBorderBrush}"
+                             Foreground="{DynamicResource InputTextBrush}"
+                             BorderThickness="1"
+                             VerticalContentAlignment="Center"
+                             KeyDown="PasswordBox_KeyDown"/>
+
+                <!-- TextBox (видимый ввод) -->
+                <TextBox x:Name="PasswordTextBox"
+                         Grid.Column="0"
+                         Height="38"
+                         Padding="10,8"
+                         FontSize="14"
+                         Background="{DynamicResource InputBackgroundBrush}"
+                         BorderBrush="{DynamicResource InputBorderBrush}"
+                         Foreground="{DynamicResource InputTextBrush}"
+                         BorderThickness="1"
+                         VerticalContentAlignment="Center"
+                         Visibility="Collapsed"
+                         KeyDown="PasswordBox_KeyDown"/>
+
+                <!-- Кнопка-глазик -->
+                <Button x:Name="TogglePasswordButton"
+                        Grid.Column="1"
+                        Width="50"
+                        Height="38"
+                        Margin="5,0,0,0"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        Click="TogglePassword_Click"
+                        ToolTip="Показать пароль">
+                    <materialDesign:PackIcon Kind="Eye" 
+                                              Width="20" 
+                                              Height="20" 
+                                              Foreground="{DynamicResource SecondaryTextBrush}"/>
+                </Button>
+            </Grid>
+        </StackPanel>
+
+        <!-- Чекбокс "Запомнить меня" -->
+        <CheckBox Grid.Row="4" 
+                  x:Name="RememberMeCheckBox"
+                  Content="Запомнить меня"
+                  FontSize="13"
+                  Foreground="{DynamicResource PrimaryTextBrush}"
+                  Margin="0,5,0,5"/>
+
+        <!-- СКРЫТАЯ ЧАСТЬ: Смена пароля -->
+        <StackPanel Grid.Row="5" x:Name="ChangePasswordPanel" Visibility="Collapsed">
+            <StackPanel Margin="0,0,0,10">
+                <TextBlock Text="Новый пароль" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,3"/>
+                <PasswordBox x:Name="NewPasswordBox"
+                             Height="38"
+                             Padding="10,8"
+                             FontSize="14"
+                             Background="{DynamicResource InputBackgroundBrush}"
+                             BorderBrush="{DynamicResource InputBorderBrush}"
+                             Foreground="{DynamicResource InputTextBrush}"
+                             BorderThickness="1"
+                             VerticalContentAlignment="Center"/>
+            </StackPanel>
+
+            <StackPanel Margin="0,0,0,10">
+                <TextBlock Text="Повторите новый пароль" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,3"/>
+                <PasswordBox x:Name="ConfirmPasswordBox"
+                             Height="38"
+                             Padding="10,8"
+                             FontSize="14"
+                             Background="{DynamicResource InputBackgroundBrush}"
+                             BorderBrush="{DynamicResource InputBorderBrush}"
+                             Foreground="{DynamicResource InputTextBrush}"
+                             BorderThickness="1"
+                             VerticalContentAlignment="Center"/>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Кнопка "Войти" -->
+        <Button Grid.Row="7" 
+                x:Name="LoginButton"
+                Style="{StaticResource ModernButton}"
+                Content="Войти"
+                Width="200"
+                Height="42"
+                Background="{DynamicResource ButtonBackgroundBrush}"
+                Click="LoginButton_Click"
+                HorizontalAlignment="Center"
+                Margin="0,10,0,0"/>
+    </Grid>
+</Window>

@@ -1,0 +1,212 @@
+﻿<Page x:Class="School_Project.Pages.SettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+      Title="SettingsPage"
+      Background="{DynamicResource PageBackgroundBrush}">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="30">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Заголовок -->
+            <TextBlock Grid.Row="0" 
+                       Text="⚙️ Настройки" 
+                       FontSize="24" 
+                       FontWeight="Bold" 
+                       Foreground="{DynamicResource PrimaryTextBrush}"
+                       Margin="0,0,0,20"/>
+
+            <!-- ===== СЕКЦИЯ "ОФОРМЛЕНИЕ" ===== -->
+            <Border Grid.Row="1" 
+                    Style="{StaticResource CardBorder}"
+                    Padding="25"
+                    VerticalAlignment="Top"
+                    MaxWidth="500"
+                    HorizontalAlignment="Left"
+                    Margin="0,0,0,20">
+                <StackPanel>
+                    <TextBlock Text="🎨 Оформление" 
+                               FontSize="18" 
+                               FontWeight="SemiBold" 
+                               Foreground="{DynamicResource PrimaryTextBrush}"
+                               Margin="0,0,0,20"/>
+
+                    <!-- Переключатель темы -->
+                    <Border Background="{DynamicResource BackgroundBrush}"
+                            CornerRadius="10"
+                            Padding="15"
+                            Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <materialDesign:PackIcon Grid.Column="0" 
+                                                      Kind="ThemeLightDark" 
+                                                      Width="28" 
+                                                      Height="28" 
+                                                      Foreground="{DynamicResource PrimaryTextBrush}"
+                                                      VerticalAlignment="Center"/>
+
+                            <TextBlock Grid.Column="1" 
+                                       Text="Тёмная тема" 
+                                       FontSize="14" 
+                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                       VerticalAlignment="Center"
+                                       Margin="15,0,0,0"/>
+
+                            <!-- Кастомный переключатель -->
+                            <Border Grid.Column="2"
+                                    x:Name="ThemeToggle"
+                                    Width="60" 
+                                    Height="30"
+                                    CornerRadius="15"
+                                    Background="{DynamicResource ButtonBackgroundBrush}"
+                                    Cursor="Hand"
+                                    MouseDown="ThemeToggle_MouseDown">
+                                <Border x:Name="ThemeThumb"
+                                        Width="24" 
+                                        Height="24"
+                                        CornerRadius="12"
+                                        Background="White"
+                                        HorizontalAlignment="Left"
+                                        Margin="3,0,0,0"
+                                        VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Статус темы -->
+                    <TextBlock x:Name="ThemeStatusText"
+                               Text="☀️ Светлая тема активна"
+                               FontSize="12"
+                               Foreground="{DynamicResource ButtonBackgroundBrush}"
+                               FontWeight="SemiBold"
+                               Margin="0,5,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ===== СЕКЦИЯ "СМЕНА ПАРОЛЯ" ===== -->
+            <Border Grid.Row="2" 
+                    Style="{StaticResource CardBorder}"
+                    Padding="25"
+                    VerticalAlignment="Top"
+                    MaxWidth="500"
+                    HorizontalAlignment="Left"
+                    Margin="0,0,0,20">
+                <StackPanel>
+                    <TextBlock Text="🔑 Смена пароля" 
+                               FontSize="18" 
+                               FontWeight="SemiBold" 
+                               Foreground="{DynamicResource PrimaryTextBrush}"
+                               Margin="0,0,0,20"/>
+
+                    <!-- Текущий пароль -->
+                    <StackPanel Margin="0,0,0,15">
+                        <TextBlock Text="Текущий пароль" 
+                                   FontSize="12" 
+                                   Foreground="{DynamicResource SecondaryTextBrush}" 
+                                   Margin="0,0,0,5"/>
+                        <PasswordBox x:Name="CurrentPasswordBox"
+                                     Height="38"
+                                     Padding="10,8"
+                                     FontSize="14"
+                                     Background="{DynamicResource InputBackgroundBrush}"
+                                     BorderBrush="{DynamicResource InputBorderBrush}"
+                                     Foreground="{DynamicResource InputTextBrush}"
+                                     BorderThickness="1"
+                                     VerticalContentAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Новый пароль -->
+                    <StackPanel Margin="0,0,0,15">
+                        <TextBlock Text="Новый пароль" 
+                                   FontSize="12" 
+                                   Foreground="{DynamicResource SecondaryTextBrush}" 
+                                   Margin="0,0,0,5"/>
+                        <PasswordBox x:Name="NewPasswordBox"
+                                     Height="38"
+                                     Padding="10,8"
+                                     FontSize="14"
+                                     Background="{DynamicResource InputBackgroundBrush}"
+                                     BorderBrush="{DynamicResource InputBorderBrush}"
+                                     Foreground="{DynamicResource InputTextBrush}"
+                                     BorderThickness="1"
+                                     VerticalContentAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Подтверждение -->
+                    <StackPanel Margin="0,0,0,20">
+                        <TextBlock Text="Повторите новый пароль" 
+                                   FontSize="12" 
+                                   Foreground="{DynamicResource SecondaryTextBrush}" 
+                                   Margin="0,0,0,5"/>
+                        <PasswordBox x:Name="ConfirmPasswordBox"
+                                     Height="38"
+                                     Padding="10,8"
+                                     FontSize="14"
+                                     Background="{DynamicResource InputBackgroundBrush}"
+                                     BorderBrush="{DynamicResource InputBorderBrush}"
+                                     Foreground="{DynamicResource InputTextBrush}"
+                                     BorderThickness="1"
+                                     VerticalContentAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Информация о пользователе -->
+                    <TextBlock x:Name="UserInfoText"
+                               FontSize="12"
+                               Foreground="{DynamicResource SecondaryTextBrush}"
+                               Margin="0,0,0,15"/>
+
+                    <!-- Кнопка "Сменить пароль" -->
+                    <Button x:Name="ChangePasswordButton"
+                            Style="{StaticResource ModernButton}"
+                            Content="🔑 Сменить пароль"
+                            Width="200"
+                            Height="42"
+                            Click="ChangePassword_Click"
+                            HorizontalAlignment="Left"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ===== СЕКЦИЯ "АККАУНТ" ===== -->
+            <Border Grid.Row="3" 
+                    Style="{StaticResource CardBorder}"
+                    Padding="25"
+                    VerticalAlignment="Top"
+                    MaxWidth="500"
+                    HorizontalAlignment="Left">
+                <StackPanel>
+                    <TextBlock Text="👤 Аккаунт" 
+                               FontSize="18" 
+                               FontWeight="SemiBold" 
+                               Foreground="{DynamicResource PrimaryTextBrush}"
+                               Margin="0,0,0,20"/>
+
+                    <TextBlock Text="Выйти из текущего аккаунта и вернуться к экрану входа."
+                               FontSize="13"
+                               Foreground="{DynamicResource SecondaryTextBrush}"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,15"/>
+
+                    <Button x:Name="LogoutButton"
+                            Style="{StaticResource ModernButton}"
+                            Content="🔓 Выйти из аккаунта"
+                            Width="220"
+                            Height="42"
+                            Background="#FFA726"
+                            Click="Logout_Click"
+                            HorizontalAlignment="Left"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</Page>

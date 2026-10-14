@@ -1,0 +1,162 @@
+﻿<Window x:Class="School_Project.StartupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Школа-школа - Панель учителя" 
+        Height="700" Width="1100"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BackgroundBrush}"
+        MinHeight="650" MinWidth="950"
+        WindowStyle="SingleBorderWindow"
+        Loaded="StartupWindow_Loaded">
+
+    <Grid Margin="25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ШАПКА -->
+        <Border Grid.Row="0" 
+                Style="{StaticResource CardBorder}" 
+                Padding="20,15" 
+                Margin="0,0,0,20">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" Grid.Column="0">
+                    <Border Background="{DynamicResource ButtonBackgroundBrush}" 
+                            CornerRadius="10" Width="45" Height="45" 
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <materialDesign:PackIcon Kind="School" Width="25" Height="25" Foreground="White"
+                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="15,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Школа-школа" FontSize="22" FontWeight="Bold" 
+                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                        <TextBlock Text="Панель качества обучения" FontSize="13" 
+                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ОСНОВНАЯ ЧАСТЬ -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+
+                <!-- Краткая статистика -->
+                <WrapPanel Margin="0,0,0,20">
+                    <Border Style="{StaticResource CardBorder}" Width="200" Height="90" Margin="0,0,15,0" Padding="15">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="📊 Средний балл" FontSize="13" 
+                                       Foreground="{DynamicResource SecondaryTextBrush}"/>
+                            <TextBlock x:Name="AvgGradeText" Text="--" FontSize="28" FontWeight="Bold" 
+                                       Foreground="{DynamicResource StatValueBrush}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardBorder}" Width="200" Height="90" Margin="0,0,15,0" Padding="15">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="✅ Успеваемость" FontSize="13" 
+                                       Foreground="{DynamicResource SecondaryTextBrush}"/>
+                            <TextBlock x:Name="SuccessRateText" Text="--" FontSize="28" FontWeight="Bold" 
+                                       Foreground="{DynamicResource StatValueBrush}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardBorder}" Width="200" Height="90" Padding="15">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="📈 Проходимость" FontSize="13" 
+                                       Foreground="{DynamicResource SecondaryTextBrush}"/>
+                            <TextBlock x:Name="ProgressRateText" Text="--" FontSize="28" FontWeight="Bold" 
+                                       Foreground="{DynamicResource StatValueBrush}"/>
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+
+                <!-- Диаграммы -->
+                <Grid Margin="0,0,0,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Style="{StaticResource CardBorder}" Grid.Column="0" Margin="0,0,10,-200" Padding="20">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="📚 Успеваемость по темам" 
+                                       FontSize="15" 
+                                       FontWeight="SemiBold" 
+                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                       Margin="0,0,0,10"/>
+                            <lvc:CartesianChart Grid.Row="1" Series="{Binding TopicProgress}" LegendLocation="Right">
+                                <lvc:CartesianChart.AxisX>
+                                    <lvc:Axis Title="Темы" Labels="{Binding TopicNames}" 
+                                              Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                </lvc:CartesianChart.AxisX>
+                                <lvc:CartesianChart.AxisY>
+                                    <lvc:Axis Title="%" MinValue="0" MaxValue="100" 
+                                              Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                </lvc:CartesianChart.AxisY>
+                            </lvc:CartesianChart>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}" Grid.Column="1" Margin="10,0,0,-200" Padding="20">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="📈 Проходимость материала" 
+                                       FontSize="15" 
+                                       FontWeight="SemiBold" 
+                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                       Margin="0,0,0,10"/>
+                            <lvc:CartesianChart Grid.Row="1" Series="{Binding ProgressOverTime}" LegendLocation="Right">
+                                <lvc:CartesianChart.AxisX>
+                                    <lvc:Axis Title="Недели" Labels="{Binding Weeks}" 
+                                              Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                </lvc:CartesianChart.AxisX>
+                                <lvc:CartesianChart.AxisY>
+                                    <lvc:Axis Title="%" MinValue="0" MaxValue="100" 
+                                              Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                </lvc:CartesianChart.AxisY>
+                            </lvc:CartesianChart>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- ПРОГРЕСС-БАР + СТАТУС -->
+        <StackPanel Grid.Row="2" Orientation="Vertical" HorizontalAlignment="Center" Width="400" Margin="0,10,0,0">
+            <!-- Кастомный прогресс-бар -->
+            <Border x:Name="ProgressBarBackground"
+                    Height="16"
+                    CornerRadius="8"
+                    Background="#E0E0E0"
+                    Margin="0,0,0,6">
+                <Border x:Name="ProgressBarFill"
+                        HorizontalAlignment="Left"
+                        Width="0"
+                        CornerRadius="8"
+                        Background="#00BCD4"/>
+            </Border>
+
+            <!-- Текст статуса -->
+            <TextBlock x:Name="LoadStatusText"
+                       Text="Подготовка данных..."
+                       FontSize="13"
+                       Foreground="#666666"
+                       HorizontalAlignment="Center"/>
+        </StackPanel>
+    </Grid>
+</Window>
