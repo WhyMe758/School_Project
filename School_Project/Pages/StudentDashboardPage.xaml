@@ -51,7 +51,7 @@
           RowHeaderWidth="0"
           SelectionMode="Single"
           MouseDoubleClick="SubjectsProgressGrid_MouseDoubleClick"
-          ToolTip="Двойной клик — подробности по предмету"
+          ToolTip="Двойной клик - подробности по предмету"
           MaxHeight="400">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Предмет" 

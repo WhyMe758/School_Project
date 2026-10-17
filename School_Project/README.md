@@ -23,32 +23,32 @@
 
 ## ✨ Features / Возможности
 
-**EN:** — Three user roles with access separation
-**RU:** — Три роли пользователей с разграничением доступа
+**EN:** - Three user roles with access separation
+**RU:** - Три роли пользователей с разграничением доступа
 
-**EN:** — User management (create, block, reset password)
-**RU:** — Управление пользователями (создание, блокировка, сброс пароля)
+**EN:** - User management (create, block, reset password)
+**RU:** - Управление пользователями (создание, блокировка, сброс пароля)
 
-**EN:** — Student management (add, search, personal cards)
-**RU:** — Управление учениками (добавление, поиск, карточки)
+**EN:** - Student management (add, search, personal cards)
+**RU:** - Управление учениками (добавление, поиск, карточки)
 
-**EN:** — Subjects and topics (CRUD)
-**RU:** — Предметы и темы (создание, редактирование, удаление)
+**EN:** - Subjects and topics (CRUD)
+**RU:** - Предметы и темы (создание, редактирование, удаление)
 
-**EN:** — Tests (create, edit, delete, take)
-**RU:** — Тесты (создание, редактирование, удаление, прохождение)
+**EN:** - Tests (create, edit, delete, take)
+**RU:** - Тесты (создание, редактирование, удаление, прохождение)
 
-**EN:** — Reports with Excel / PDF export
-**RU:** — Отчёты с экспортом в Excel / PDF
+**EN:** - Reports with Excel / PDF export
+**RU:** - Отчёты с экспортом в Excel / PDF
 
-**EN:** — Dark / Light theme without restart
-**RU:** — Тёмная / Светлая тема без перезапуска
+**EN:** - Dark / Light theme without restart
+**RU:** - Тёмная / Светлая тема без перезапуска
 
-**EN:** — Email notifications (Yandex SMTP)
-**RU:** — Email-уведомления (Яндекс SMTP)
+**EN:** - Email notifications (Yandex SMTP)
+**RU:** - Email-уведомления (Яндекс SMTP)
 
-**EN:** — Forced password change on first login
-**RU:** — Принудительная смена пароля при первом входе
+**EN:** - Forced password change on first login
+**RU:** - Принудительная смена пароля при первом входе
 
 ---
 
@@ -87,24 +87,24 @@
 
 ### EN
 
-1. Install **SQL Server Express** — [download](https://www.microsoft.com/en-us/sql-server/sql-server-downloads)
+1. Install **SQL Server Express** - [download](https://www.microsoft.com/en-us/sql-server/sql-server-downloads)
 2. Install **SQL Server Management Studio** (SSMS).
 3. Open SSMS and connect to your server.
 4. Execute the `SchoolMDB1.sql` script (File → Open → Run).
 5. Open `connection.txt` in Notepad. Check the connection string.
    - Default: `Server=localhost\SQLEXPRESS;Database=SchoolMDB1;Integrated Security=True;TrustServerCertificate=True;`
-   - If your server has a different name — change it.
+   - If your server has a different name - change it.
 6. Run `School_Project.exe`.
 
 ### RU
 
-1. Установите **SQL Server Express** — [скачать](https://www.microsoft.com/en-us/sql-server/sql-server-downloads)
+1. Установите **SQL Server Express** - [скачать](https://www.microsoft.com/en-us/sql-server/sql-server-downloads)
 2. Установите **SQL Server Management Studio** (SSMS).
 3. Откройте SSMS, подключитесь к серверу.
 4. Выполните скрипт `SchoolMDB1.sql` (Файл → Открыть → Выполнить).
 5. Откройте `connection.txt` блокнотом. Проверьте строку подключения.
    - По умолчанию: `Server=localhost\SQLEXPRESS;Database=SchoolMDB1;Integrated Security=True;TrustServerCertificate=True;`
-   - Если у вас другое имя сервера — измените.
+   - Если у вас другое имя сервера - измените.
 6. Запустите `School_Project.exe`.
 
 ### 🔑 Default credentials / Данные для входа по умолчанию
@@ -149,7 +149,7 @@ School_Project/
 
 ## 📄 License / Лицензия
 
-MIT License — see [LICENSE](LICENSE) file.
+MIT License - see [LICENSE](LICENSE) file.
 
 ---
 
@@ -161,8 +161,8 @@ MIT License — see [LICENSE](LICENSE) file.
 
 ## 🙏 Acknowledgments / Благодарности
 
-- [LiveCharts](https://github.com/beto-rodriguez/LiveCharts2) — charts library
-- [EPPlus](https://github.com/EPPlusSoftware/EPPlus) — Excel export
-- [PDFsharp](http://www.pdfsharp.net/) — PDF export
-- [MahApps.Metro](https://github.com/MahApps/MahApps.Metro) — modern UI
-- [MaterialDesignInXamlToolkit](https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit) — Material Design
+- [LiveCharts](https://github.com/beto-rodriguez/LiveCharts2) - charts library
+- [EPPlus](https://github.com/EPPlusSoftware/EPPlus) - Excel export
+- [PDFsharp](http://www.pdfsharp.net/) - PDF export
+- [MahApps.Metro](https://github.com/MahApps/MahApps.Metro) - modern UI
+- [MaterialDesignInXamlToolkit](https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit) - Material Design

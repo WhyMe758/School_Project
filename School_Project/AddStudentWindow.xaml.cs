@@ -9,10 +9,10 @@ namespace School_Project
     {
         private string _connectionString = DbConnection.ConnectionString;
 
-        // Флаг "админ отказался создавать пользователя" — на текущую сессию приложения
+        // Флаг "админ отказался создавать пользователя" - на текущую сессию приложения
         public static bool DeclinedUserPrompt = false;
 
-        // ID созданного ученика — вернём наружу
+        // ID созданного ученика - вернём наружу
         public int CreatedStudentId { get; private set; } = -1;
         public string CreatedStudentFullName { get; private set; } = "";
 
@@ -100,7 +100,7 @@ namespace School_Project
                                 string existingPhone = reader.IsDBNull(2) ? "" : reader.GetString(2);
                                 string existingParentPhone = reader.IsDBNull(3) ? "" : reader.GetString(3);
 
-                                // Если дата рождения отличается — это другой ученик, тёзка
+                                // Если дата рождения отличается - это другой ученик, тёзка
                                 bool sameBirthDate = existingBirthDate.HasValue &&
                                                      existingBirthDate.Value.Date == birthDate.Date;
 
@@ -112,7 +112,7 @@ namespace School_Project
                                         reader.Close();
                                         MessageBox.Show(
                                             "🚫 Такой ученик уже есть в базе (совпадают ФИО, класс и дата рождения).\n\n" +
-                                            "Чтобы добавить, укажите телефон ученика или родителя — это поможет отличить их.",
+                                            "Чтобы добавить, укажите телефон ученика или родителя - это поможет отличить их.",
                                             "Дубликат",
                                             MessageBoxButton.OK,
                                             MessageBoxImage.Warning);

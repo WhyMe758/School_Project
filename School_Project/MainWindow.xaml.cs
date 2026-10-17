@@ -367,7 +367,7 @@ namespace School_Project
                         break;
 
                     default:
-                        // Неизвестная страница — просто обновляем дату
+                        // Неизвестная страница - просто обновляем дату
                         break;
                 }
 
@@ -429,7 +429,7 @@ namespace School_Project
 
             if (window.ShowDialog() == true && window.CreatedStudentId > 0)
             {
-                // Если админ не отказался от создания пользователя — открываем AdminUsersPage
+                // Если админ не отказался от создания пользователя - открываем AdminUsersPage
                 // с предзаполнением (роль Student + выбранный ученик)
                 if (!AddStudentWindow.DeclinedUserPrompt)
                 {

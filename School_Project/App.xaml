@@ -343,7 +343,7 @@
                                     <Setter TargetName="contentPresenter" Property="Visibility" Value="Collapsed"/>
                                 </Trigger>
 
-                                <!-- При наведении — граница подсвечивается -->
+                                <!-- При наведении - граница подсвечивается -->
                                 <Trigger Property="IsMouseOver" Value="True">
                                     <Setter TargetName="rootBorder" Property="BorderBrush" Value="{DynamicResource ButtonBackgroundBrush}"/>
                                 </Trigger>

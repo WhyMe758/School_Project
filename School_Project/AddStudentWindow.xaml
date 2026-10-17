@@ -25,7 +25,7 @@
                            FontSize="20"
                            FontWeight="Bold"
                            Foreground="{DynamicResource PrimaryTextBrush}"/>
-                <TextBlock Text="Заполните данные — ученик появится в списке школы"
+                <TextBlock Text="Заполните данные - ученик появится в списке школы"
                            FontSize="12"
                            Foreground="{DynamicResource SecondaryTextBrush}"
                            Margin="0,3,0,0"/>
@@ -154,7 +154,7 @@
                                  BorderThickness="1"/>
                     </StackPanel>
 
-                    <TextBlock Text="* — обязательные поля"
+                    <TextBlock Text="* - обязательные поля"
                                FontSize="11"
                                Foreground="{DynamicResource SecondaryTextBrush}"
                                Margin="0,5,0,0"/>

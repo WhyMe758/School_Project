@@ -31,7 +31,7 @@ namespace School_Project
                 using (var connection = new SqlConnection(_connectionString))
                 {
                     connection.Open();
-                    // INNER JOIN — темы без оценок не показываем
+                    // INNER JOIN - темы без оценок не показываем
                     string query = @"
                         SELECT 
                             t.Id AS TopicId,
@@ -76,7 +76,7 @@ namespace School_Project
                                 countGrades++;
                             }
 
-                            // Если оценок нет — сообщаем и закрываем
+                            // Если оценок нет - сообщаем и закрываем
                             if (topics.Count == 0)
                             {
                                 MessageBox.Show(

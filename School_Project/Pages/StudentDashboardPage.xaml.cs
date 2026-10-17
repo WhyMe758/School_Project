@@ -85,7 +85,7 @@ namespace School_Project.Pages
             if (!(SubjectsProgressGrid.SelectedItem is StudentSubjectProgress selected))
                 return;
 
-            // Если по предмету нет оценок — не открываем окно
+            // Если по предмету нет оценок - не открываем окно
             if (selected.Grades == null || selected.Grades.Count == 0)
             {
                 MessageBox.Show(

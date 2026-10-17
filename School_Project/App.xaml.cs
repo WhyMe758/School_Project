@@ -20,7 +20,7 @@ namespace School_Project
         {
             base.OnStartup(e);
 
-            // Смотрим, какую тему юзер выбирал в прошлый раз. Если нету — ставим светлую.
+            // Смотрим, какую тему юзер выбирал в прошлый раз. Если нету - ставим светлую.
             string savedTheme = Settings.Default.Theme;
             if (string.IsNullOrEmpty(savedTheme))
                 savedTheme = "LightTheme.xaml";
@@ -28,12 +28,12 @@ namespace School_Project
             // Загружаем тему ДО открытия окон, чтобы не было мигания
             ApplyThemeImmediate(savedTheme);
 
-            // А тут проверяем "Запомнить меня". Если юзер уже заходил — пускаем сразу.
+            // А тут проверяем "Запомнить меня". Если юзер уже заходил - пускаем сразу.
             int savedUserId = Settings.Default.SavedUserId;
             if (savedUserId > 0 && TryAutoLogin(savedUserId))
                 return; // Если авто-вход сработал, окно логина не показываем
 
-            // Если авто-входа не было — показываем окно входа
+            // Если авто-входа не было - показываем окно входа
             var loginWindow = new LoginWindow();
             loginWindow.Show();
         }
@@ -61,7 +61,7 @@ namespace School_Project
                         {
                             if (rdr.Read())
                             {
-                                // Если юзера заблокировали — не пускаем
+                                // Если юзера заблокировали - не пускаем
                                 bool userActive = rdr.IsDBNull(3) ? true : rdr.GetBoolean(3);
                                 if (!userActive) return false;
 
@@ -70,7 +70,7 @@ namespace School_Project
                                 string foundRole = rdr.GetString(2);
                                 int? foundStudentId = rdr.IsDBNull(4) ? (int?)null : rdr.GetInt32(4);
 
-                                // Проверка привязки для ученика (если ученик, но без StudentId — это баг базы)
+                                // Проверка привязки для ученика (если ученик, но без StudentId - это баг базы)
                                 if (foundRole == "Student" && foundStudentId == null)
                                 {
                                     MessageBox.Show(
@@ -81,7 +81,7 @@ namespace School_Project
                                     return false;
                                 }
 
-                                // Всё ок — открываем стартовое окно (заставку)
+                                // Всё ок - открываем стартовое окно (заставку)
                                 var startupWindow = new StartupWindow(foundId, foundFullName, foundRole, foundStudentId);
                                 startupWindow.Show();
                                 return true;
@@ -119,7 +119,7 @@ namespace School_Project
         /// </summary>
         private void SmoothThemeTransition(string newThemeName)
         {
-            // Определяем цвет оверлея: если уходим в тёмную — затемняем (чёрный), в светлую — осветляем (белый)
+            // Определяем цвет оверлея: если уходим в тёмную - затемняем (чёрный), в светлую - осветляем (белый)
             bool goingToDark = newThemeName == "DarkTheme.xaml";
             var overlayColor = goingToDark ? Colors.Black : Colors.White;
 
@@ -144,7 +144,7 @@ namespace School_Project
             if (activeWindow == null && Current.MainWindow != null)
                 activeWindow = Current.MainWindow;
 
-            // Если окно не нашли (бывает при запуске) — просто меняем тему без анимации
+            // Если окно не нашли (бывает при запуске) - просто меняем тему без анимации
             if (activeWindow == null)
             {
                 ApplyThemeImmediate(newThemeName);
@@ -168,7 +168,7 @@ namespace School_Project
 
             fadeIn.Completed += (s, e) =>
             {
-                // Когда оверлей закрыл экран — БАХ! Меняем тему
+                // Когда оверлей закрыл экран - БАХ! Меняем тему
                 ApplyThemeImmediate(newThemeName);
 
                 // Анимация 2: Плавно убираем оверлей (250 мс)
@@ -176,7 +176,7 @@ namespace School_Project
 
                 fadeOut.Completed += (s2, e2) =>
                 {
-                    // Когда оверлей исчез — удаляем его из визуального дерева, чтобы не мешал
+                    // Когда оверлей исчез - удаляем его из визуального дерева, чтобы не мешал
                     if (rootGrid.Children.Contains(overlay))
                         rootGrid.Children.Remove(overlay);
                 };

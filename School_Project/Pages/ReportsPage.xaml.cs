@@ -117,11 +117,11 @@ namespace School_Project.Pages
             var selected = comboBox.SelectedItem;
             if (selected == null) return null;
 
-            // Если это ComboBoxItem — берём его Content
+            // Если это ComboBoxItem - берём его Content
             if (selected is ComboBoxItem item)
                 return item.Content?.ToString();
 
-            // Если это строка — возвращаем как есть
+            // Если это строка - возвращаем как есть
             return selected.ToString();
         }
 
