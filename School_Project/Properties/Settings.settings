@@ -8,5 +8,11 @@
     <Setting Name="SavedUserId" Type="System.Int32" Scope="User">
       <Value Profile="(Default)">0</Value>
     </Setting>
+    <Setting Name="ConnectionMode" Type="System.String" Scope="User">
+      <Value Profile="(Default)">Local</Value>
+    </Setting>
+    <Setting Name="RemoteServerAddress" Type="System.String" Scope="User">
+      <Value Profile="(Default)">100.64.0.1,49172</Value>
+    </Setting>
   </Settings>
 </SettingsFile>

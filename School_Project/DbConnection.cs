@@ -6,30 +6,20 @@ namespace School_Project
 {
     /// <summary>
     /// Централизованное хранилище строки подключения к базе данных.
-    /// Читает строку из внешнего файла connection.txt рядом с .exe.
-    /// Если файла нет — создаёт с настройками по умолчанию.
+    /// Поддерживает два режима: локальный и удалённый (для гибкости).
     /// </summary>
     public static class DbConnection
     {
-        /// <summary>
-        /// Имя файла с настройками подключения (лежит рядом с .exe).
-        /// </summary>
         private const string ConfigFileName = "connection.txt";
 
-        /// <summary>
-        /// Строка подключения по умолчанию (используется, если внешний файл отсутствует).
-        /// </summary>
-        private const string DefaultConnectionString =
+        // Дефолтные строки
+        private const string DefaultLocalConnection =
             @"Server=localhost\SQLEXPRESS;Database=SchoolMDB1;Integrated Security=True;TrustServerCertificate=True;";
 
-        /// <summary>
-        /// Кэшированная строка подключения (читается один раз при первом обращении).
-        /// </summary>
         private static string _connectionString;
 
         /// <summary>
-        /// Строка подключения к базе данных.
-        /// При первом обращении читает файл connection.txt.
+        /// Текущая строка подключения.
         /// </summary>
         public static string ConnectionString
         {
@@ -42,14 +32,13 @@ namespace School_Project
         }
 
         /// <summary>
-        /// Полный путь к файлу конфигурации рядом с .exe.
+        /// Путь к файлу конфигурации рядом с .exe.
         /// </summary>
         public static string ConfigFilePath =>
             Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ConfigFileName);
 
         /// <summary>
-        /// Загружает строку подключения из внешнего файла.
-        /// Если файла нет — создаёт его с настройками по умолчанию.
+        /// Загружает строку подключения: если файл есть — берет оттуда, иначе — дефолт.
         /// </summary>
         private static string LoadConnectionString()
         {
@@ -57,19 +46,15 @@ namespace School_Project
             {
                 string path = ConfigFilePath;
 
-                // Если файла нет — создаём с дефолтом
                 if (!File.Exists(path))
                 {
-                    File.WriteAllText(path, DefaultConnectionString);
-                    return DefaultConnectionString;
+                    File.WriteAllText(path, DefaultLocalConnection);
+                    return DefaultLocalConnection;
                 }
 
-                // Читаем содержимое
                 string content = File.ReadAllText(path).Trim();
-
-                // Если пусто — используем дефолт
                 if (string.IsNullOrWhiteSpace(content))
-                    return DefaultConnectionString;
+                    return DefaultLocalConnection;
 
                 return content;
             }
@@ -82,13 +67,60 @@ namespace School_Project
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
 
-                return DefaultConnectionString;
+                return DefaultLocalConnection;
+            }
+        }
+
+        /// <summary>
+        /// Переключить на локальный сервер (localhost).
+        /// </summary>
+        public static void SwitchToLocal()
+        {
+            SaveConnectionString(DefaultLocalConnection);
+
+            // Сохраняем в настройки профиль
+            Properties.Settings.Default.ConnectionMode = "Local";
+            Properties.Settings.Default.Save();
+        }
+
+        /// <summary>
+        /// Переключить на удалённый сервер (по IP).
+        /// </summary>
+        /// <param name="address">Адрес вида "100.x.x.x,49172"</param>
+        public static void SwitchToRemote(string address)
+        {
+            if (string.IsNullOrWhiteSpace(address))
+            {
+                throw new ArgumentException("Адрес удалённого сервера не может быть пустым.", nameof(address));
+            }
+
+            string remoteConnection = $"Server={address};Database=SchoolMDB1;Integrated Security=True;TrustServerCertificate=True;";
+            SaveConnectionString(remoteConnection);
+
+            // Сохраняем в настройки профиль
+            Properties.Settings.Default.ConnectionMode = "Remote";
+            Properties.Settings.Default.RemoteServerAddress = address;
+            Properties.Settings.Default.Save();
+        }
+
+        /// <summary>
+        /// Вспомогательный метод: запись строки в файл и сброс кэша.
+        /// </summary>
+        private static void SaveConnectionString(string newConnectionString)
+        {
+            try
+            {
+                File.WriteAllText(ConfigFilePath, newConnectionString);
+                _connectionString = newConnectionString; // обновляем кэш
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Не удалось сохранить настройки подключения:\n{ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
         /// <summary>
         /// Сбрасывает кэш — после этого при следующем обращении файл будет прочитан заново.
-        /// Полезно, если пользователь изменил connection.txt и хочет применить без перезапуска.
         /// </summary>
         public static void Reload()
         {

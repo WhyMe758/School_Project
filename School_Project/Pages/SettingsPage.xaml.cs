@@ -20,10 +20,74 @@ namespace School_Project.Pages
 
             UserInfoText.Text = $"Вы вошли как: {GetUserName()} (роль: {_currentUserRole})";
             UpdateThemeToggle();
+            LoadConnectionSettings();
+        }
+
+        // ===== ЗАГРУЗКА НАСТРОЕК ПОДКЛЮЧЕНИЯ =====
+        private void LoadConnectionSettings()
+        {
+            string mode = Properties.Settings.Default.ConnectionMode;
+            string remoteAddress = Properties.Settings.Default.RemoteServerAddress;
+
+            if (mode == "Remote")
+            {
+                RemoteRb.IsChecked = true;
+                RemoteIpTextBox.Text = remoteAddress;
+            }
+            else
+            {
+                LocalRb.IsChecked = true;
+            }
+
+            UpdateRemotePanelVisibility();
+        }
+
+        private void ConnectionMode_Changed(object sender, RoutedEventArgs e)
+        {
+            UpdateRemotePanelVisibility();
+        }
+
+        private void UpdateRemotePanelVisibility()
+        {
+            if (RemotePanel != null && RemoteRb != null)
+            {
+                RemotePanel.Visibility = RemoteRb.IsChecked == true
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+        }
+
+        private void ApplyConnection_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (LocalRb.IsChecked == true)
+                {
+                    DbConnection.SwitchToLocal();
+                    MessageBox.Show("Настройки подключения обновлены: Локальный сервер.\n\nПерезапустите приложение для применения.",
+                        "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                else if (RemoteRb.IsChecked == true)
+                {
+                    string address = RemoteIpTextBox.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(address))
+                    {
+                        MessageBox.Show("Введите IP-адрес и порт удалённого сервера.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+
+                    DbConnection.SwitchToRemote(address);
+                    MessageBox.Show("Настройки подключения обновлены: Удалённый сервер.\n\nПерезапустите приложение для применения.",
+                        "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка применения настроек: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         // ===== СМЕНА ТЕМЫ =====
-
         private void ThemeToggle_MouseDown(object sender, MouseButtonEventArgs e)
         {
             string currentTheme = App.CurrentTheme;
@@ -56,7 +120,6 @@ namespace School_Project.Pages
         }
 
         // ===== ИМЯ ПОЛЬЗОВАТЕЛЯ =====
-
         private string GetUserName()
         {
             try
@@ -80,7 +143,6 @@ namespace School_Project.Pages
         }
 
         // ===== СМЕНА ПАРОЛЯ =====
-
         private void ChangePassword_Click(object sender, RoutedEventArgs e)
         {
             string currentPassword = CurrentPasswordBox.Password.Trim();
@@ -159,7 +221,6 @@ namespace School_Project.Pages
         }
 
         // ===== ВЫХОД ИЗ АККАУНТА =====
-
         private void Logout_Click(object sender, RoutedEventArgs e)
         {
             var result = MessageBox.Show(
@@ -170,15 +231,12 @@ namespace School_Project.Pages
 
             if (result != MessageBoxResult.Yes) return;
 
-            // Очищаем "Запомнить меня"
             Properties.Settings.Default.SavedUserId = 0;
             Properties.Settings.Default.Save();
 
-            // ✅ Открываем окно логина
             var loginWindow = new LoginWindow();
             loginWindow.Show();
 
-            // ✅ Находим MainWindow среди открытых окон и закрываем его
             foreach (Window window in Application.Current.Windows)
             {
                 if (window is MainWindow)

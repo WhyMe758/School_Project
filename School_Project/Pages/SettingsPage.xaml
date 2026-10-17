@@ -12,6 +12,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <!-- Заголовок -->
@@ -84,7 +85,6 @@
                         </Grid>
                     </Border>
 
-                    <!-- Статус темы -->
                     <TextBlock x:Name="ThemeStatusText"
                                Text="☀️ Светлая тема активна"
                                FontSize="12"
@@ -94,8 +94,70 @@
                 </StackPanel>
             </Border>
 
-            <!-- ===== СЕКЦИЯ "СМЕНА ПАРОЛЯ" ===== -->
+            <!-- ===== СЕКЦИЯ "ПОДКЛЮЧЕНИЕ К БД" ===== -->
             <Border Grid.Row="2" 
+                    Style="{StaticResource CardBorder}"
+                    Padding="25"
+                    VerticalAlignment="Top"
+                    MaxWidth="500"
+                    HorizontalAlignment="Left"
+                    Margin="0,0,0,20">
+                <StackPanel>
+                    <TextBlock Text="🖥 Подключение к базе данных" 
+                               FontSize="18" 
+                               FontWeight="SemiBold" 
+                               Foreground="{DynamicResource PrimaryTextBrush}"
+                               Margin="0,0,0,20"/>
+
+                    <TextBlock Text="Выберите способ подключения к серверу БД." 
+                               FontSize="13" 
+                               Foreground="{DynamicResource SecondaryTextBrush}"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,15"/>
+
+                    <!-- RadioButtons -->
+                    <RadioButton x:Name="LocalRb" 
+                                 GroupName="ConnectionMode" 
+                                 Content="Автоматически (локальный сервер)" 
+                                 Style="{StaticResource TestRadioButtonStyle}"
+                                 Margin="0,0,0,15"
+                                 Checked="ConnectionMode_Changed"/>
+
+                    <RadioButton x:Name="RemoteRb" 
+                                 GroupName="ConnectionMode" 
+                                 Content="Вручную (удалённый сервер)" 
+                                 Style="{StaticResource TestRadioButtonStyle}"
+                                 Margin="0,0,0,10"
+                                 Checked="ConnectionMode_Changed"/>
+
+                    <!-- Поле для IP -->
+                    <StackPanel x:Name="RemotePanel" Margin="20,5,0,15" Visibility="Collapsed">
+                        <TextBlock Text="IP-адрес и порт сервера:" 
+                                   FontSize="12" 
+                                   Foreground="{DynamicResource SecondaryTextBrush}" 
+                                   Margin="0,0,0,5"/>
+                        <TextBox x:Name="RemoteIpTextBox"
+                                 Height="35"
+                                 Padding="10,8"
+                                 FontSize="14"
+                                 Background="{DynamicResource InputBackgroundBrush}"
+                                 BorderBrush="{DynamicResource InputBorderBrush}"
+                                 Foreground="{DynamicResource InputTextBrush}"
+                                 BorderThickness="1"/>
+                    </StackPanel>
+
+                    <Button x:Name="ApplyConnectionButton"
+                            Style="{StaticResource ModernButton}"
+                            Content="💾 Применить"
+                            Width="200"
+                            Height="42"
+                            Click="ApplyConnection_Click"
+                            HorizontalAlignment="Left"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ===== СЕКЦИЯ "СМЕНА ПАРОЛЯ" ===== -->
+            <Border Grid.Row="3" 
                     Style="{StaticResource CardBorder}"
                     Padding="25"
                     VerticalAlignment="Top"
@@ -109,7 +171,6 @@
                                Foreground="{DynamicResource PrimaryTextBrush}"
                                Margin="0,0,0,20"/>
 
-                    <!-- Текущий пароль -->
                     <StackPanel Margin="0,0,0,15">
                         <TextBlock Text="Текущий пароль" 
                                    FontSize="12" 
@@ -126,7 +187,6 @@
                                      VerticalContentAlignment="Center"/>
                     </StackPanel>
 
-                    <!-- Новый пароль -->
                     <StackPanel Margin="0,0,0,15">
                         <TextBlock Text="Новый пароль" 
                                    FontSize="12" 
@@ -143,7 +203,6 @@
                                      VerticalContentAlignment="Center"/>
                     </StackPanel>
 
-                    <!-- Подтверждение -->
                     <StackPanel Margin="0,0,0,20">
                         <TextBlock Text="Повторите новый пароль" 
                                    FontSize="12" 
@@ -160,13 +219,11 @@
                                      VerticalContentAlignment="Center"/>
                     </StackPanel>
 
-                    <!-- Информация о пользователе -->
                     <TextBlock x:Name="UserInfoText"
                                FontSize="12"
                                Foreground="{DynamicResource SecondaryTextBrush}"
                                Margin="0,0,0,15"/>
 
-                    <!-- Кнопка "Сменить пароль" -->
                     <Button x:Name="ChangePasswordButton"
                             Style="{StaticResource ModernButton}"
                             Content="🔑 Сменить пароль"
@@ -178,7 +235,7 @@
             </Border>
 
             <!-- ===== СЕКЦИЯ "АККАУНТ" ===== -->
-            <Border Grid.Row="3" 
+            <Border Grid.Row="4" 
                     Style="{StaticResource CardBorder}"
                     Padding="25"
                     VerticalAlignment="Top"
