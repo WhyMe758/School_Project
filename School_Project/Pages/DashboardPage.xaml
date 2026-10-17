@@ -24,15 +24,7 @@
 
             <!-- Краткая статистика -->
             <WrapPanel Grid.Row="1" Margin="0,0,0,20">
-                <Border Style="{StaticResource CardBorder}" Width="200" Height="90" Margin="0,0,15,0" Padding="15">
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="📊 Средний балл" FontSize="13" 
-                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
-                        <TextBlock x:Name="AvgGradeText" Text="--" FontSize="28" FontWeight="Bold" 
-                                   Foreground="{DynamicResource StatValueBrush}"/>
-                    </StackPanel>
-                </Border>
-                <Border Style="{StaticResource CardBorder}" Width="200" Height="90" Margin="0,0,15,0" Padding="15">
+                <Border Style="{StaticResource CardBorder}" Width="250" Height="90" Margin="0,0,15,0" Padding="15">
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="✅ Успеваемость" FontSize="13" 
                                    Foreground="{DynamicResource SecondaryTextBrush}"/>
@@ -40,7 +32,7 @@
                                    Foreground="{DynamicResource StatValueBrush}"/>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource CardBorder}" Width="200" Height="90" Padding="15">
+                <Border Style="{StaticResource CardBorder}" Width="250" Height="90" Padding="15">
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="📈 Проходимость" FontSize="13" 
                                    Foreground="{DynamicResource SecondaryTextBrush}"/>
@@ -57,6 +49,7 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
+                <!-- График успеваемости по темам -->
                 <Border Style="{StaticResource CardBorder}" Grid.Column="0" Margin="0,0,10,0" Padding="20">
                     <Grid>
                         <Grid.RowDefinitions>
@@ -74,13 +67,14 @@
                                           Foreground="{DynamicResource SecondaryTextBrush}"/>
                             </lvc:CartesianChart.AxisX>
                             <lvc:CartesianChart.AxisY>
-                                <lvc:Axis Title="%" MinValue="0" MaxValue="100" 
+                                <lvc:Axis Title="%" MinValue="0" 
                                           Foreground="{DynamicResource SecondaryTextBrush}"/>
                             </lvc:CartesianChart.AxisY>
                         </lvc:CartesianChart>
                     </Grid>
                 </Border>
 
+                <!-- График проходимости материала -->
                 <Border Style="{StaticResource CardBorder}" Grid.Column="1" Margin="10,0,0,0" Padding="20">
                     <Grid>
                         <Grid.RowDefinitions>
@@ -98,7 +92,7 @@
                                           Foreground="{DynamicResource SecondaryTextBrush}"/>
                             </lvc:CartesianChart.AxisX>
                             <lvc:CartesianChart.AxisY>
-                                <lvc:Axis Title="%" MinValue="0" MaxValue="100" 
+                                <lvc:Axis Title="%" MinValue="0" 
                                           Foreground="{DynamicResource SecondaryTextBrush}"/>
                             </lvc:CartesianChart.AxisY>
                         </lvc:CartesianChart>

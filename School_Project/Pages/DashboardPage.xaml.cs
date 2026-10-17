@@ -11,6 +11,7 @@ namespace School_Project.Pages
 {
     public partial class DashboardPage : Page
     {
+        // Данные для графиков (передаются в интерфейс через DataContext)
         public SeriesCollection TopicProgress { get; set; }
         public SeriesCollection ProgressOverTime { get; set; }
         public List<string> TopicNames { get; set; }
@@ -25,6 +26,7 @@ namespace School_Project.Pages
             DataContext = this;
         }
 
+        // Главный метод, который собирает всю статистику для дашборда
         private void LoadDashboardData()
         {
             try
@@ -33,15 +35,13 @@ namespace School_Project.Pages
                 {
                     connection.Open();
 
-                    double avgGrade = GetAverageGrade(connection);
-                    AvgGradeText.Text = avgGrade > 0 ? avgGrade.ToString("F1") : "Нет данных";
-
                     double successRate = GetSuccessRate(connection);
                     SuccessRateText.Text = successRate > 0 ? $"{successRate:F0}%" : "Нет данных";
 
                     double progressRate = GetProgressRate(connection);
                     ProgressRateText.Text = progressRate > 0 ? $"{progressRate:F0}%" : "Нет данных";
 
+                    // Получаем данные по темам (уже в процентах)
                     var topicData = GetTopicProgress(connection);
                     TopicNames = topicData.Keys.ToList();
                     TopicProgress = new SeriesCollection
@@ -55,6 +55,7 @@ namespace School_Project.Pages
                         }
                     };
 
+                    // Получаем данные по проходимости
                     var progressData = GetRealProgress(connection);
                     Weeks = progressData.Keys.ToList();
                     ProgressOverTime = new SeriesCollection
@@ -78,16 +79,6 @@ namespace School_Project.Pages
             {
                 MessageBox.Show($"Ошибка загрузки данных: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 SetDefaultData();
-            }
-        }
-
-        private double GetAverageGrade(SqlConnection connection)
-        {
-            string query = "SELECT AVG(CAST(Grade AS FLOAT)) FROM StudentProgress WHERE Grade IS NOT NULL";
-            using (var cmd = new SqlCommand(query, connection))
-            {
-                var result = cmd.ExecuteScalar();
-                return result == DBNull.Value ? 0 : Convert.ToDouble(result);
             }
         }
 
@@ -130,6 +121,7 @@ namespace School_Project.Pages
             }
         }
 
+        // Считаем средний балл по каждой теме и переводим в проценты (где 5 = 100%)
         private Dictionary<string, double> GetTopicProgress(SqlConnection connection)
         {
             var result = new Dictionary<string, double>();
@@ -146,7 +138,13 @@ namespace School_Project.Pages
             {
                 while (reader.Read())
                 {
-                    result[reader.GetString(0)] = reader.GetDouble(1);
+                    string topicName = reader.GetString(0);
+                    double avgGrade = reader.GetDouble(1);
+
+                    // Переводим оценку (1-5) в проценты (0-100)
+                    double percent = avgGrade * 20;
+
+                    result[topicName] = percent;
                 }
             }
             return result;
@@ -183,9 +181,10 @@ namespace School_Project.Pages
             return result;
         }
 
+        // Если база пустая или упала, показываем заглушку с фейковыми данными,
+        // чтобы графики не выглядели сломанными
         private void SetDefaultData()
         {
-            AvgGradeText.Text = "Нет данных";
             SuccessRateText.Text = "Нет данных";
             ProgressRateText.Text = "Нет данных";
 
