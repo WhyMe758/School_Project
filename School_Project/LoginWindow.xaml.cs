@@ -11,6 +11,7 @@ namespace School_Project
     {
         private string _connectionString = DbConnection.ConnectionString;
 
+        // Временные данные юзера, пока он находится в режиме смены пароля
         private int _pendingUserId = -1;
         private string _pendingFullName = "";
         private string _pendingRole = "";
@@ -24,7 +25,7 @@ namespace School_Project
             InitializeComponent();
         }
 
-        // ===== АВТО-ВХОД =====
+        // Авто-вход, если юзер ставил галочку "Запомнить меня"
         private void TryAutoLogin()
         {
             int savedUserId = Settings.Default.SavedUserId;
@@ -43,6 +44,7 @@ namespace School_Project
                         {
                             if (reader.Read())
                             {
+                                // Если админ заблокировал юзера, пока тот отдыхал, - разворачиваем обратно
                                 bool isActive = reader.IsDBNull(3) ? true : reader.GetBoolean(3);
                                 if (!isActive) return;
 
@@ -51,7 +53,7 @@ namespace School_Project
                                 string role = reader.GetString(2);
                                 int? studentId = reader.IsDBNull(4) ? (int?)null : reader.GetInt32(4);
 
-                                // Проверка привязки для ученика
+                                // Проверка на всякий пожарный: если это ученик, но без привязки - кидаем ошибку
                                 if (role == "Student" && studentId == null)
                                 {
                                     MessageBox.Show(
@@ -70,13 +72,14 @@ namespace School_Project
             }
             catch
             {
-                // Тихо игнорируем — показываем окно логина
+                // Если база отвалилась или файл connection.txt кривой - просто молчим и даем войти вручную
             }
         }
 
-        // ===== ВХОД =====
+        // Кнопка Войти
         private void LoginButton_Click(object sender, RoutedEventArgs e)
         {
+            // Если мы сейчас в режиме смены пароля - обрабатываем его
             if (_isChangingPassword)
             {
                 HandlePasswordChange();
@@ -90,6 +93,7 @@ namespace School_Project
         {
             string login = LoginBox.Text.Trim();
 
+            // Берем пароль из скрытого PasswordBox или из видимого TextBox (если нажат глазик)
             string password = _isPasswordVisible
                 ? PasswordTextBox.Text.Trim()
                 : PasswordBox.Password.Trim();
@@ -132,7 +136,6 @@ namespace School_Project
                                 bool mustChangePassword = reader.IsDBNull(3) ? false : reader.GetBoolean(3);
                                 int? studentId = reader.IsDBNull(5) ? (int?)null : reader.GetInt32(5);
 
-                                // Проверка привязки для ученика
                                 if (role == "Student" && studentId == null)
                                 {
                                     MessageBox.Show(
@@ -143,6 +146,7 @@ namespace School_Project
                                     return;
                                 }
 
+                                // Если флаг смены пароля включен, заставляем юзера придумать новый
                                 if (mustChangePassword)
                                 {
                                     _pendingUserId = userId;
@@ -167,6 +171,7 @@ namespace School_Project
             }
             catch (SqlException ex) when (ex.Number == -1 || ex.Number == 2 || ex.Number == 53)
             {
+                // Ловим самую частую беду - когда SQL Server не запущен или строку подключения криво прописали
                 MessageBox.Show(
                     "❌ Не удалось подключиться к базе данных.\n\n" +
                     "Проверьте файл connection.txt рядом с программой.\n\n" +
@@ -188,7 +193,7 @@ namespace School_Project
             Settings.Default.Save();
         }
 
-        // ===== ГЛАЗИК =====
+        // Глазик (показать/скрыть пароль)
         private void TogglePassword_Click(object sender, RoutedEventArgs e)
         {
             _isPasswordVisible = !_isPasswordVisible;
@@ -212,7 +217,7 @@ namespace School_Project
             }
         }
 
-        // ===== РЕЖИМ СМЕНЫ ПАРОЛЯ =====
+        // Переключение режима на смену пароля
         private void SwitchToChangePasswordMode()
         {
             _isChangingPassword = true;
@@ -221,6 +226,7 @@ namespace School_Project
             ChangePasswordHint.Visibility = Visibility.Visible;
             ChangePasswordPanel.Visibility = Visibility.Visible;
 
+            // Анимируем высоту, чтобы окно не прыгало резко
             var heightAnimation = new DoubleAnimation
             {
                 To = 530,
@@ -286,7 +292,6 @@ namespace School_Project
             }
         }
 
-        // ===== ОТКРЫТИЕ STARTUPWINDOW =====
         private void OpenStartupWindow(int userId, string fullName, string role, int? studentId)
         {
             var startupWindow = new StartupWindow(userId, fullName, role, studentId);
@@ -294,7 +299,7 @@ namespace School_Project
             this.Close();
         }
 
-        // ===== ENTER =====
+        // Обработка Enter в полях
         private void LoginBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
         {
             if (e.Key == System.Windows.Input.Key.Enter)

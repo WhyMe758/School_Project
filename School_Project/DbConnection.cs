@@ -5,21 +5,21 @@ using System.Windows;
 namespace School_Project
 {
     /// <summary>
-    /// Централизованное хранилище строки подключения к базе данных.
-    /// Поддерживает два режима: локальный и удалённый (для гибкости).
+    /// Класс-синглтон для хранения строки подключения к БД.
+    /// Читает настройки из connection.txt рядом с .exe, чтобы юзер мог менять сервер без пересборки.
     /// </summary>
     public static class DbConnection
     {
         private const string ConfigFileName = "connection.txt";
 
-        // Дефолтные строки
+        // Строка для локальной базы. Если файла с настройками нет - берем эту.
         private const string DefaultLocalConnection =
             @"Server=localhost\SQLEXPRESS;Database=SchoolMDB1;Integrated Security=True;TrustServerCertificate=True;";
 
         private static string _connectionString;
 
         /// <summary>
-        /// Текущая строка подключения.
+        /// Текущая строка подключения. Ленивая загрузка: читаем файл только при первом обращении.
         /// </summary>
         public static string ConnectionString
         {
@@ -32,13 +32,13 @@ namespace School_Project
         }
 
         /// <summary>
-        /// Путь к файлу конфигурации рядом с .exe.
+        /// Полный путь к файлу настроек (лежит рядом с исполняемым файлом).
         /// </summary>
         public static string ConfigFilePath =>
             Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ConfigFileName);
 
         /// <summary>
-        /// Загружает строку подключения: если файл есть — берет оттуда, иначе — дефолт.
+        /// Читаем настройки из файла. Если файла нет или он пустой - подсовываем дефолт и создаем файл.
         /// </summary>
         private static string LoadConnectionString()
         {
@@ -60,6 +60,7 @@ namespace School_Project
             }
             catch (Exception ex)
             {
+                // Если файл занят или нет прав на чтение - ругаемся, но работаем на дефолте
                 MessageBox.Show(
                     $"Не удалось прочитать файл настроек подключения:\n{ex.Message}\n\n" +
                     $"Используются настройки по умолчанию.",
@@ -72,19 +73,19 @@ namespace School_Project
         }
 
         /// <summary>
-        /// Переключить на локальный сервер (localhost).
+        /// Быстрое переключение на локальный сервер (localhost).
         /// </summary>
         public static void SwitchToLocal()
         {
             SaveConnectionString(DefaultLocalConnection);
 
-            // Сохраняем в настройки профиль
+            // Запоминаем выбор в настройках приложения
             Properties.Settings.Default.ConnectionMode = "Local";
             Properties.Settings.Default.Save();
         }
 
         /// <summary>
-        /// Переключить на удалённый сервер (по IP).
+        /// Переключение на удаленный сервер (например, по IP из Tailscale).
         /// </summary>
         /// <param name="address">Адрес вида "100.x.x.x,49172"</param>
         public static void SwitchToRemote(string address)
@@ -97,21 +98,20 @@ namespace School_Project
             string remoteConnection = $"Server={address};Database=SchoolMDB1;Integrated Security=True;TrustServerCertificate=True;";
             SaveConnectionString(remoteConnection);
 
-            // Сохраняем в настройки профиль
             Properties.Settings.Default.ConnectionMode = "Remote";
             Properties.Settings.Default.RemoteServerAddress = address;
             Properties.Settings.Default.Save();
         }
 
         /// <summary>
-        /// Вспомогательный метод: запись строки в файл и сброс кэша.
+        /// Пишем новую строку в файл и обновляем кэш.
         /// </summary>
         private static void SaveConnectionString(string newConnectionString)
         {
             try
             {
                 File.WriteAllText(ConfigFilePath, newConnectionString);
-                _connectionString = newConnectionString; // обновляем кэш
+                _connectionString = newConnectionString; // сразу обновляем, чтобы не перезагружать прогу
             }
             catch (Exception ex)
             {
@@ -120,7 +120,7 @@ namespace School_Project
         }
 
         /// <summary>
-        /// Сбрасывает кэш — после этого при следующем обращении файл будет прочитан заново.
+        /// Сбрасывает кэш. Полезно, если connection.txt поменяли вручную и хотим перечитать.
         /// </summary>
         public static void Reload()
         {

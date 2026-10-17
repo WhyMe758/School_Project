@@ -12,8 +12,10 @@ namespace School_Project.Pages
     {
         private string _connectionString = DbConnection.ConnectionString;
 
+        // Тут храним всех учеников, для которых еще не создана учетная запись
         private List<StudentItem> _allFreeStudents = new List<StudentItem>();
 
+        // Флаги, чтобы понять, трогал ли админ поля вручную (тогда авто-заполнение не перебиваем)
         private bool _isAutoFilling = false;
         private bool _loginEdited = false;
         private bool _fullNameEdited = false;
@@ -21,10 +23,9 @@ namespace School_Project.Pages
 
         private StudentItem _selectedStudent = null;
 
-        // ID ученика для предзаполнения (если открыли после создания ученика)
+        // Если страницу открыли после создания ученика, сюда прилетает его ID для автозаполнения
         private int? _prefillStudentId = null;
 
-        // ===== СТАНДАРТНЫЙ КОНСТРУКТОР =====
         public AdminUsersPage()
         {
             InitializeComponent();
@@ -32,7 +33,7 @@ namespace School_Project.Pages
             LoadFreeStudents();
         }
 
-        // ===== КОНСТРУКТОР С ПРЕДЗАПОЛНЕНИЕМ =====
+        // Конструктор, если перешли со страницы "Добавить ученика" и хотим сразу создать аккаунт
         public AdminUsersPage(int prefillStudentId)
         {
             InitializeComponent();
@@ -46,16 +47,16 @@ namespace School_Project.Pages
 
         private void PrefillStudent(int studentId)
         {
-            // Открываем панель
+            // Показываем панель создания пользователя
             CreateUserPanel.Visibility = Visibility.Visible;
 
-            // Сбрасываем флаги
+            // Сбрасываем флаги ручного редактирования
             _isAutoFilling = false;
             _loginEdited = false;
             _fullNameEdited = false;
             _passwordEdited = false;
 
-            // Роль Student
+            // Принудительно ставим роль Student
             foreach (ComboBoxItem item in NewRoleComboBox.Items)
             {
                 if (item.Content?.ToString() == "Student")
@@ -72,7 +73,6 @@ namespace School_Project.Pages
             var target = _allFreeStudents.FirstOrDefault(s => s.Id == studentId);
             if (target == null)
             {
-                // Ученик уже не свободен (пользователь уже создан) — предупреждаем
                 MessageBox.Show(
                     "Не удалось найти этого ученика в списке свободных.\n" +
                     "Возможно, для него уже создан пользователь.",
@@ -82,11 +82,11 @@ namespace School_Project.Pages
                 return;
             }
 
-            // Устанавливаем выбранного ученика — сработает SelectionChanged и авто-заполнение
+            // Устанавливаем выбранного ученика - сработает SelectionChanged и авто-заполнение
             StudentComboBox.SelectedItem = target;
         }
 
-        // ===== ЗАГРУЗКА СПИСКА ПОЛЬЗОВАТЕЛЕЙ =====
+        // Загружаем список всех юзеров в таблицу
         private void LoadUsers()
         {
             try
@@ -133,7 +133,7 @@ namespace School_Project.Pages
             }
         }
 
-        // ===== ЗАГРУЗКА СВОБОДНЫХ УЧЕНИКОВ =====
+        // Загружаем только тех учеников, у которых еще нет аккаунта
         private void LoadFreeStudents()
         {
             try
@@ -179,6 +179,7 @@ namespace School_Project.Pages
             }
         }
 
+        // Склеиваем ФИО, класс, дату и телефон в одну красивую строку для ComboBox
         private string BuildDisplayName(StudentItem s)
         {
             var parts = new List<string>();
@@ -199,7 +200,7 @@ namespace School_Project.Pages
             return string.Join(" · ", parts);
         }
 
-        // ===== ФИЛЬТРАЦИЯ В COMBOBOX =====
+        // Поиск ученика по первым буквам (срабатывает при вводе)
         private void StudentComboBox_KeyUp(object sender, System.Windows.Input.KeyEventArgs e)
         {
             FilterStudents(StudentComboBox.Text);
@@ -231,7 +232,7 @@ namespace School_Project.Pages
             }
         }
 
-        // ===== ВЫБОР УЧЕНИКА → АВТО-ЗАПОЛНЕНИЕ =====
+        // Выбрали ученика - сразу подставляем логин, ФИО и пароль
         private void StudentComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (StudentComboBox.SelectedItem is StudentItem student)
@@ -242,12 +243,14 @@ namespace School_Project.Pages
 
                 _isAutoFilling = true;
 
+                // Логин (если его еще не трогали руками)
                 if (!_loginEdited || string.IsNullOrWhiteSpace(NewLoginBox.Text))
                 {
                     NewLoginBox.Text = GenerateLogin(student);
                     _loginEdited = false;
                 }
 
+                // ФИО
                 if (!_fullNameEdited || string.IsNullOrWhiteSpace(NewFullNameBox.Text))
                 {
                     string fio = $"{student.LastName} {student.FirstName}";
@@ -257,6 +260,7 @@ namespace School_Project.Pages
                     _fullNameEdited = false;
                 }
 
+                // Временный пароль
                 if (!_passwordEdited || string.IsNullOrWhiteSpace(NewPasswordBox.Text))
                 {
                     NewPasswordBox.Text = GenerateTempPassword(
@@ -275,7 +279,7 @@ namespace School_Project.Pages
             }
         }
 
-        // ===== ГЕНЕРАЦИЯ ЛОГИНА =====
+        // Генерируем логин по типу i.ivanov, если занят - iv.ivanov и т.д.
         private string GenerateLogin(StudentItem student)
         {
             string lastName = Transliterate(student.LastName).ToLower();
@@ -322,7 +326,7 @@ namespace School_Project.Pages
             }
         }
 
-        // ===== ПРОВЕРКА ФИО =====
+        // Проверяем, не пытается ли админ подсунуть другого ученика (защита от подмены)
         private void ValidateFullNameMatch()
         {
             if (_selectedStudent == null)
@@ -344,6 +348,7 @@ namespace School_Project.Pages
 
             if (!FioEquals(enteredFio, expectedFio))
             {
+                // Красим рамку красным и кидаем подсказку
                 NewFullNameBox.BorderBrush = Brushes.Red;
                 NewFullNameBox.BorderThickness = new Thickness(2);
                 NewFullNameBox.ToolTip =
@@ -372,6 +377,7 @@ namespace School_Project.Pages
             return NormalizeFio(a) == NormalizeFio(b);
         }
 
+        // Убираем лишние пробелы и приводим к нижнему регистру для сравнения
         private string NormalizeFio(string fio)
         {
             if (string.IsNullOrEmpty(fio)) return "";
@@ -381,7 +387,7 @@ namespace School_Project.Pages
             return string.Join(" ", parts);
         }
 
-        // ===== ОТСЛЕЖИВАНИЕ "ТРОГАЛ ВРУЧНУЮ" =====
+        // Отслеживаем, трогал ли админ поля вручную
         private void NewLoginBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (!_isAutoFilling) _loginEdited = true;
@@ -402,7 +408,7 @@ namespace School_Project.Pages
             if (!_isAutoFilling) _passwordEdited = true;
         }
 
-        // ===== ПЕРЕГЕНЕРИРОВАТЬ ПАРОЛЬ =====
+        // Кнопка-кубик для генерации нового пароля
         private void GeneratePasswordButton_Click(object sender, RoutedEventArgs e)
         {
             string fullName = NewFullNameBox.Text.Trim();
@@ -418,7 +424,7 @@ namespace School_Project.Pages
             _passwordEdited = false;
         }
 
-        // ===== ПОКАЗ ФОРМЫ =====
+        // Открываем форму создания юзера и сбрасываем все поля
         private void ShowCreateForm_Click(object sender, RoutedEventArgs e)
         {
             CreateUserPanel.Visibility = Visibility.Visible;
@@ -446,7 +452,7 @@ namespace School_Project.Pages
             NewLoginBox.Focus();
         }
 
-        // ===== СМЕНА РОЛИ =====
+        // Если выбрали роль Student - показываем список учеников. Иначе скрываем.
         private void NewRoleComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (StudentSelectionPanel == null) return;
@@ -457,13 +463,12 @@ namespace School_Project.Pages
                 : Visibility.Collapsed;
         }
 
-        // ===== ОТМЕНА =====
         private void CancelCreate_Click(object sender, RoutedEventArgs e)
         {
             CreateUserPanel.Visibility = Visibility.Collapsed;
         }
 
-        // ===== СОЗДАНИЕ ПОЛЬЗОВАТЕЛЯ =====
+        // Главная кнопка - создаем юзера в базе
         private void CreateUser_Click(object sender, RoutedEventArgs e)
         {
             string login = NewLoginBox.Text.Trim();
@@ -500,6 +505,7 @@ namespace School_Project.Pages
                     if (!string.IsNullOrEmpty(selectedStudent.Patronymic))
                         expectedFio += $" {selectedStudent.Patronymic}";
 
+                    // Финальная проверка на жульничество
                     if (!FioEquals(fullName, expectedFio))
                     {
                         MessageBox.Show(
@@ -520,6 +526,7 @@ namespace School_Project.Pages
                 }
             }
 
+            // Если пароль пустой - генерим автоматом
             if (string.IsNullOrEmpty(password))
             {
                 password = GenerateTempPassword(fullName);
@@ -531,6 +538,7 @@ namespace School_Project.Pages
                 {
                     connection.Open();
 
+                    // Проверяем, нет ли уже такого логина
                     string checkQuery = "SELECT COUNT(*) FROM Users WHERE Login = @Login";
                     using (var checkCmd = new SqlCommand(checkQuery, connection))
                     {
@@ -543,6 +551,7 @@ namespace School_Project.Pages
                         }
                     }
 
+                    // Создаем
                     string insertQuery = @"
                         INSERT INTO Users (Login, Password, FullName, Role, Email, IsActive, MustChangePassword, StudentId)
                         VALUES (@Login, @Password, @FullName, @Role, @Email, 1, 1, @StudentId)";
@@ -581,7 +590,7 @@ namespace School_Project.Pages
             }
         }
 
-        // ===== СБРОС ПАРОЛЯ =====
+        // Сброс пароля для выбранного юзера
         private void ResetPassword_Click(object sender, RoutedEventArgs e)
         {
             var selectedUser = UsersGrid.SelectedItem as UserItem;
@@ -636,7 +645,7 @@ namespace School_Project.Pages
             }
         }
 
-        // ===== БЛОКИРОВКА / РАЗБЛОКИРОВКА =====
+        // Блокировка/разблокировка юзера
         private void ToggleActive_Click(object sender, RoutedEventArgs e)
         {
             var selectedUser = UsersGrid.SelectedItem as UserItem;
@@ -690,7 +699,7 @@ namespace School_Project.Pages
             }
         }
 
-        // ===== ОТПРАВКА EMAIL =====
+        // Отправляем данные для входа на почту через Yandex SMTP
         private async void SendEmail(string toEmail, string fullName, string login, string tempPassword)
         {
             try
@@ -734,7 +743,7 @@ namespace School_Project.Pages
             }
         }
 
-        // ===== ГЕНЕРАЦИЯ ПАРОЛЯ =====
+        // Генерим временный пароль типа IvIv1828 (2 буквы имени + 2 буквы фамилии + 4 цифры)
         private string GenerateTempPassword(string fullName)
         {
             string[] parts = fullName.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
@@ -762,6 +771,7 @@ namespace School_Project.Pages
             return char.ToUpper(translit[0]) + char.ToLower(translit[1]).ToString();
         }
 
+        // Переводим русские буквы в английские для логина
         private string Transliterate(string word)
         {
             var map = new System.Collections.Generic.Dictionary<char, string>
@@ -787,7 +797,7 @@ namespace School_Project.Pages
         }
     }
 
-    // ===== МОДЕЛИ =====
+    // Модели для таблицы
     public class UserItem
     {
         public int Id { get; set; }

@@ -10,21 +10,22 @@ namespace School_Project.Pages
     public partial class CreateTestPage : Page
     {
         private string _connectionString = DbConnection.ConnectionString;
+
+        // Список всех вопросов, которые сейчас на форме
         private List<QuestionControl> _questionControls = new List<QuestionControl>();
 
-        // Режим редактирования
+        // Если тут есть ID, значит мы редактируем тест, а не создаем
         private int? _editTestId = null;
 
-        // ===== КОНСТРУКТОР: СОЗДАНИЕ НОВОГО ТЕСТА =====
         public CreateTestPage()
         {
             InitializeComponent();
             LoadTopics();
-            AddQuestion_Click(null, null);
+            AddQuestion_Click(null, null); // сразу кидаем один пустой вопрос для удобства
             LoadExistingTests();
         }
 
-        // ===== КОНСТРУКТОР: РЕДАКТИРОВАНИЕ СУЩЕСТВУЮЩЕГО ТЕСТА =====
+        // Конструктор для редактирования
         public CreateTestPage(int testId)
         {
             InitializeComponent();
@@ -34,7 +35,7 @@ namespace School_Project.Pages
             LoadTestForEditing(testId);
         }
 
-        // ===== ЗАГРУЗКА ТЕМ =====
+        // Загружаем список тем, чтобы учитель мог выбрать
         private void LoadTopics()
         {
             try
@@ -73,7 +74,7 @@ namespace School_Project.Pages
             }
         }
 
-        // ===== ЗАГРУЗКА СПИСКА СУЩЕСТВУЮЩИХ ТЕСТОВ =====
+        // Загружаем таблицу со всеми уже созданными тестами
         private void LoadExistingTests()
         {
             try
@@ -121,7 +122,7 @@ namespace School_Project.Pages
             }
         }
 
-        // ===== ЗАГРУЗКА ТЕСТА ДЛЯ РЕДАКТИРОВАНИЯ =====
+        // Загружаем данные конкретного теста, если нажали "Редактировать"
         private void LoadTestForEditing(int testId)
         {
             try
@@ -130,7 +131,7 @@ namespace School_Project.Pages
                 {
                     connection.Open();
 
-                    // Загружаем сам тест
+                    // Сначала тянем название и тему теста
                     string testQuery = "SELECT TopicId, Title FROM Tests WHERE Id = @Id";
                     int topicId = -1;
                     string title = "";
@@ -153,10 +154,10 @@ namespace School_Project.Pages
                         }
                     }
 
-                    // Устанавливаем значения
+                    // Ставим название в текстбокс
                     TestTitleBox.Text = title;
 
-                    // Выбираем тему
+                    // Ищем тему в ComboBox и ставим её
                     if (TopicComboBox.ItemsSource is List<Topic> topics)
                     {
                         for (int i = 0; i < topics.Count; i++)
@@ -169,7 +170,7 @@ namespace School_Project.Pages
                         }
                     }
 
-                    // Загружаем вопросы
+                    // Чистим панель с вопросами и загружаем вопросы из базы
                     QuestionsPanel.Children.Clear();
                     _questionControls.Clear();
 
@@ -209,12 +210,12 @@ namespace School_Project.Pages
                         }
                     }
 
-                    // Меняем заголовок и кнопку
+                    // Меняем заголовок и кнопку, чтобы было понятно, что мы редактируем
                     PageTitleText.Text = $"✏️ Редактирование теста: {title}";
                     SaveButton.Content = "💾 Сохранить изменения";
                     SaveButton.Width = 220;
 
-                    // Прокручиваем наверх, чтобы учитель видел форму
+                    // Прокручиваем наверх, чтобы учитель сразу увидел форму
                     var parentScrollViewer = FindParentScrollViewer(this);
                     parentScrollViewer?.ScrollToTop();
                 }
@@ -225,6 +226,7 @@ namespace School_Project.Pages
             }
         }
 
+        // Ищем ScrollViewer, чтобы прокрутить страницу наверх
         private ScrollViewer FindParentScrollViewer(DependencyObject child)
         {
             DependencyObject parent = VisualTreeHelper.GetParent(child);
@@ -236,7 +238,7 @@ namespace School_Project.Pages
             return null;
         }
 
-        // ===== ДОБАВИТЬ ВОПРОС =====
+        // Кнопка "Добавить вопрос" - создает новый блок с полями
         private void AddQuestion_Click(object sender, RoutedEventArgs e)
         {
             var questionControl = new QuestionControl();
@@ -244,7 +246,7 @@ namespace School_Project.Pages
             QuestionsPanel.Children.Add(questionControl);
         }
 
-        // ===== СОХРАНЕНИЕ ТЕСТА (создание или редактирование) =====
+        // Сохраняем тест (создание или обновление)
         private void SaveTest_Click(object sender, RoutedEventArgs e)
         {
             if (TopicComboBox.SelectedItem == null)
@@ -265,6 +267,7 @@ namespace School_Project.Pages
                 return;
             }
 
+            // Проверяем, что все поля вопроса заполнены
             foreach (var qc in _questionControls)
             {
                 if (!qc.IsValid())
@@ -285,14 +288,14 @@ namespace School_Project.Pages
 
                     if (_editTestId.HasValue)
                     {
-                        // ===== РЕДАКТИРОВАНИЕ =====
+                        // Режим редактирования: обновляем шапку и перезаписываем вопросы
                         UpdateTest(connection, _editTestId.Value, topicId, title);
                         MessageBox.Show("Тест успешно обновлён!", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
                         ExitEditMode();
                     }
                     else
                     {
-                        // ===== СОЗДАНИЕ =====
+                        // Режим создания: вставляем новый тест и вопросы к нему
                         int newTestId = InsertTest(connection, topicId, title);
                         InsertQuestions(connection, newTestId);
                         MessageBox.Show("Тест успешно создан!", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -308,6 +311,7 @@ namespace School_Project.Pages
             }
         }
 
+        // Вставляем сам тест и возвращаем его ID
         private int InsertTest(SqlConnection connection, int topicId, string title)
         {
             string query = @"
@@ -324,6 +328,7 @@ namespace School_Project.Pages
             }
         }
 
+        // Вставляем вопросы, привязанные к тесту
         private void InsertQuestions(SqlConnection connection, int testId)
         {
             foreach (var qc in _questionControls)
@@ -346,9 +351,10 @@ namespace School_Project.Pages
             }
         }
 
+        // Обновляем тест (удаляем старые вопросы и вставляем новые - так проще)
         private void UpdateTest(SqlConnection connection, int testId, int topicId, string title)
         {
-            // Обновляем шапку теста
+            // Обновляем шапку
             string updateQuery = "UPDATE Tests SET TopicId = @TopicId, Title = @Title WHERE Id = @Id";
             using (var cmd = new SqlCommand(updateQuery, connection))
             {
@@ -358,7 +364,7 @@ namespace School_Project.Pages
                 cmd.ExecuteNonQuery();
             }
 
-            // Проще всего: удалить все старые вопросы и вставить новые
+            // Удаляем все старые вопросы
             string deleteQ = "DELETE FROM TestQuestions WHERE TestId = @TestId";
             using (var cmd = new SqlCommand(deleteQ, connection))
             {
@@ -366,10 +372,11 @@ namespace School_Project.Pages
                 cmd.ExecuteNonQuery();
             }
 
+            // И вставляем новые (которые сейчас на форме)
             InsertQuestions(connection, testId);
         }
 
-        // ===== ВЫХОД ИЗ РЕЖИМА РЕДАКТИРОВАНИЯ =====
+        // Выходим из режима редактирования и чистим форму
         private void ExitEditMode()
         {
             _editTestId = null;
@@ -379,7 +386,6 @@ namespace School_Project.Pages
             ClearForm();
         }
 
-        // ===== ОЧИСТКА ФОРМЫ =====
         private void ClearForm()
         {
             TestTitleBox.Text = "";
@@ -390,7 +396,7 @@ namespace School_Project.Pages
             AddQuestion_Click(null, null);
         }
 
-        // ===== КНОПКА "ИЗМЕНИТЬ" В ТАБЛИЦЕ =====
+        // Кнопка "Изменить" в таблице
         private void EditTest_Click(object sender, RoutedEventArgs e)
         {
             if (!(sender is Button btn)) return;
@@ -400,13 +406,13 @@ namespace School_Project.Pages
             LoadTestForEditing(testId);
         }
 
-        // ===== КНОПКА "УДАЛИТЬ" В ТАБЛИЦЕ =====
+        // Кнопка "Удалить" в таблице
         private void DeleteTest_Click(object sender, RoutedEventArgs e)
         {
             if (!(sender is Button btn)) return;
             if (!(btn.Tag is int testId)) return;
 
-            // Узнаём, сколько учеников проходили тест
+            // Узнаем, сколько раз его проходили, чтобы предупредить
             int attemptsCount = 0;
             string testTitle = "";
 
@@ -450,7 +456,7 @@ namespace School_Project.Pages
 
             if (result != MessageBoxResult.Yes) return;
 
-            // Удаляем в транзакции
+            // Удаляем в транзакции, чтобы если что-то упадет - ничего не сломалось
             try
             {
                 using (var connection = new SqlConnection(_connectionString))
@@ -461,7 +467,7 @@ namespace School_Project.Pages
                     {
                         try
                         {
-                            // 1. Удаляем результаты
+                            // Сначала результаты
                             string delResults = "DELETE FROM TestResults WHERE TestId = @Id";
                             using (var cmd = new SqlCommand(delResults, connection, transaction))
                             {
@@ -469,7 +475,7 @@ namespace School_Project.Pages
                                 cmd.ExecuteNonQuery();
                             }
 
-                            // 2. Удаляем вопросы
+                            // Потом вопросы
                             string delQuestions = "DELETE FROM TestQuestions WHERE TestId = @Id";
                             using (var cmd = new SqlCommand(delQuestions, connection, transaction))
                             {
@@ -477,7 +483,7 @@ namespace School_Project.Pages
                                 cmd.ExecuteNonQuery();
                             }
 
-                            // 3. Удаляем сам тест
+                            // И сам тест
                             string delTest = "DELETE FROM Tests WHERE Id = @Id";
                             using (var cmd = new SqlCommand(delTest, connection, transaction))
                             {
@@ -497,7 +503,6 @@ namespace School_Project.Pages
 
                 MessageBox.Show("Тест успешно удалён.", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
 
-                // Если редактировали удалённый тест — выходим из edit-режима
                 if (_editTestId == testId)
                     ExitEditMode();
 
@@ -509,24 +514,24 @@ namespace School_Project.Pages
             }
         }
 
-        // ===== ОТМЕНА =====
+        // Кнопка Отмена
         private void Cancel_Click(object sender, RoutedEventArgs e)
         {
             if (_editTestId.HasValue)
             {
-                // В режиме редактирования — выходим в режим создания нового
+                // Если редактировали - возвращаемся в режим создания
                 ExitEditMode();
                 return;
             }
 
-            // Иначе — уходим на дашборд
+            // Если создавали - уходим на дашборд
             var mainWindow = Application.Current.MainWindow as MainWindow;
             if (mainWindow != null)
                 mainWindow.MainContentFrame.Navigate(new DashboardPage());
         }
     }
 
-    // ===== МОДЕЛЬ СПИСКА ТЕСТОВ =====
+    // Модель для таблицы с тестами
     public class TestListItem
     {
         public int Id { get; set; }
@@ -536,7 +541,7 @@ namespace School_Project.Pages
         public DateTime CreatedAt { get; set; }
     }
 
-    // ===== КОНТРОЛ ВОПРОСА =====
+    // Сам контрол для вопроса (собирается программно)
     public class QuestionControl : StackPanel
     {
         public TextBox QuestionTextBox { get; private set; }
@@ -571,6 +576,7 @@ namespace School_Project.Pages
 
             Background = cardBgBrush;
 
+            // Заголовок "Вопрос:"
             Children.Add(new TextBlock
             {
                 Text = "Вопрос:",
@@ -580,6 +586,7 @@ namespace School_Project.Pages
                 Margin = new Thickness(0, 0, 0, 5)
             });
 
+            // Поле для текста вопроса
             QuestionTextBox = new TextBox
             {
                 Height = 35,
@@ -593,6 +600,7 @@ namespace School_Project.Pages
             };
             Children.Add(QuestionTextBox);
 
+            // Сетка для вариантов ответов A, B (слева) и C, D (справа)
             var optionsGrid = new Grid();
             optionsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             optionsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -624,6 +632,7 @@ namespace School_Project.Pages
 
             Children.Add(optionsGrid);
 
+            // Выбор правильного ответа
             Children.Add(new TextBlock
             {
                 Text = "Правильный ответ:",
@@ -651,6 +660,7 @@ namespace School_Project.Pages
 
             Children.Add(CorrectOptionComboBox);
 
+            // Кнопка удаления вопроса
             var deleteButton = new Button
             {
                 Content = "🗑️ Удалить вопрос",
@@ -673,6 +683,7 @@ namespace School_Project.Pages
             Children.Add(deleteButton);
         }
 
+        // Проверяем, заполнил ли учитель все поля
         public bool IsValid()
         {
             return !string.IsNullOrWhiteSpace(QuestionText) &&
