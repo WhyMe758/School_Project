@@ -28,6 +28,7 @@ namespace School_Project
             LoadSubjects();
             LoadTests();
             LoadTestResults();
+            LoadAvatar();
         }
 
         private void LoadSubjects()
@@ -304,6 +305,85 @@ namespace School_Project
         private void CloseButton_Click(object sender, RoutedEventArgs e)
         {
             Close();
+        }
+
+        // Загружаем аватарку из БД при открытии карточки
+        private void LoadAvatar()
+        {
+            try
+            {
+                using (var connection = new SqlConnection(_connectionString))
+                {
+                    connection.Open();
+                    string query = "SELECT Avatar FROM Students WHERE Id = @Id";
+                    using (var cmd = new SqlCommand(query, connection))
+                    {
+                        cmd.Parameters.AddWithValue("@Id", _studentId);
+                        var result = cmd.ExecuteScalar();
+
+                        // Если в БД реально лежат байты
+                        if (result != null && result != DBNull.Value)
+                        {
+                            byte[] imageBytes = (byte[])result;
+
+                            // Превращаем байты в WPF-картинку
+                            using (var ms = new System.IO.MemoryStream(imageBytes))
+                            {
+                                var image = new System.Windows.Media.Imaging.BitmapImage();
+                                image.BeginInit();
+                                image.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                                image.StreamSource = ms;
+                                image.EndInit();
+
+                                AvatarImage.Source = image;
+                                AvatarImage.Visibility = Visibility.Visible;
+                                AvatarPlaceholder.Visibility = Visibility.Collapsed;
+                            }
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Если картинки нет или база упала - молча показываем заглушку
+            }
+        }
+
+        // Клик по аватарке - выбор нового файла
+        private void Avatar_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            var openDialog = new Microsoft.Win32.OpenFileDialog();
+            openDialog.Filter = "Картинки (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png";
+
+            if (openDialog.ShowDialog() == true)
+            {
+                try
+                {
+                    // Читаем файл как массив байтов
+                    byte[] imageBytes = System.IO.File.ReadAllBytes(openDialog.FileName);
+
+                    // Сохраняем в БД
+                    using (var connection = new SqlConnection(_connectionString))
+                    {
+                        connection.Open();
+                        string query = "UPDATE Students SET Avatar = @Avatar WHERE Id = @Id";
+                        using (var cmd = new SqlCommand(query, connection))
+                        {
+                            cmd.Parameters.AddWithValue("@Id", _studentId);
+                            // Важно: указываем, что это VARBINARY(MAX), а не просто текст
+                            cmd.Parameters.Add("@Avatar", System.Data.SqlDbType.VarBinary, -1).Value = imageBytes;
+                            cmd.ExecuteNonQuery();
+                        }
+                    }
+
+                    // Сразу обновляем картинку на экране
+                    LoadAvatar();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Не удалось сохранить фото: " + ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
         }
     }
 

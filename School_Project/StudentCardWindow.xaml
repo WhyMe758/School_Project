@@ -28,14 +28,33 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
+                <!-- Аватарка ученика (клик для смены) -->
                 <Border Background="{DynamicResource ButtonBackgroundBrush}" 
-                        CornerRadius="50" 
-                        Width="60" Height="60"
-                        HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock Text="👤" FontSize="30" 
-                               HorizontalAlignment="Center" 
-                               VerticalAlignment="Center"
-                               Foreground="White"/>
+        CornerRadius="50" 
+        Width="60" Height="60"
+        HorizontalAlignment="Center" VerticalAlignment="Center"
+        Cursor="Hand"
+        ToolTip="Нажмите, чтобы сменить фото"
+        MouseLeftButtonDown="Avatar_Click">
+                    <Grid>
+                        <!-- Текст-заглушка, если фото нет -->
+                        <TextBlock x:Name="AvatarPlaceholder" 
+                   Text="👤" FontSize="30" 
+                   HorizontalAlignment="Center" 
+                   VerticalAlignment="Center"
+                   Foreground="White"/>
+
+                        <!-- Сюда будем грузить картинку -->
+                        <!-- Сюда будем грузить картинку (обрезаем по кругу) -->
+                        <Image x:Name="AvatarImage" 
+               Stretch="UniformToFill" 
+               Visibility="Collapsed"
+               ClipToBounds="True">
+                            <Image.Clip>
+                                <EllipseGeometry Center="30,30" RadiusX="30" RadiusY="30"/>
+                            </Image.Clip>
+                        </Image>
+                    </Grid>
                 </Border>
 
                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
